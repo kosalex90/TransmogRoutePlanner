@@ -28,6 +28,10 @@
 Blizzard не дає координат вендорів і квестодавців, тому аддон **запам'ятовує їх сам**: досить один раз
 відкрити вікно вендора або квест з нагородою-трансмогом. Ці дані спільні для всього акаунта (`TMRP_DB`).
 
+Якщо встановлено [AllTheThings](https://www.curseforge.com/wow/addons/all-the-things), координати вендорів, квестодавців і зон, яких аддон ще не вивчив, беруться з його бази.
+
+Для речей рейдових сетів, які падають з токенів, Blizzard не дає даних про дроп. Тоді рейд береться з самого сету, і маршрут веде до його входу.
+
 ## Команди
 
 - `/tmrp` відкриває вікно (також є кнопка в меню аддонів біля мінікарти).
@@ -41,7 +45,7 @@ Blizzard не дає координат вендорів і квестодавц
 
 ## Обмеження версії 0.1
 
-- Вендори й квести без вивченої локації показуються без маршруту (є посилання на Wowhead).
+- Вендори й квести без вивченої локації (і без AllTheThings) показуються без маршруту (є посилання на Wowhead).
 - Для ланцюжків квестів початок ланцюжка не визначається.
 - Інтерфейс англійською: стандартні шрифти enUS-клієнта не мають кирилиці.
 
@@ -75,6 +79,10 @@ Blizzard API (`C_TransmogSets`, `C_TransmogCollection`, Encounter Journal).
 Blizzard exposes no vendor or quest giver coordinates, so the addon **learns them**: open a vendor window or a
 quest with a transmog reward once and the location is stored account-wide (`TMRP_DB`).
 
+With [AllTheThings](https://www.curseforge.com/wow/addons/all-the-things) installed, vendor, quest giver and zone coordinates the addon has not learned yet come from its database.
+
+Raid tier pieces that come from tokens have no Blizzard drop data; the raid is then taken from the set itself and the route leads to its entrance.
+
 ### Commands
 
 - `/tmrp` toggles the window (also in the addon compartment menu).
@@ -83,7 +91,7 @@ quest with a transmog reward once and the location is stored account-wide (`TMRP
 
 ### Limitations in 0.1
 
-- Vendors and quests that were never visited have no route yet (a Wowhead link is shown).
+- Vendors and quests that were never visited (and are not in AllTheThings) have no route yet (a Wowhead link is shown).
 - Quest chain start zones are not resolved.
 - English UI only.
 

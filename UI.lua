@@ -557,7 +557,12 @@ function UI:UpdateSlots()
 end
 
 function UI:UpdateOptions()
-    local options = selectedSourceID and S.GetOptions(selectedSourceID) or {}
+    local hint
+    if selectedSetID then
+        local set = C_TransmogSets.GetSetInfo(selectedSetID)
+        hint = set and { instance = set.label, difficulty = set.description }
+    end
+    local options = selectedSourceID and S.GetOptions(selectedSourceID, hint) or {}
     if selectedSourceID then
         local info = C_TransmogCollection.GetSourceInfo(selectedSourceID)
         detailTitle:SetText(info and (QualityHex(info.quality) .. S.ItemName(info) .. "|r") or "")
