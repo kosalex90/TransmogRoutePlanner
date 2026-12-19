@@ -8,8 +8,8 @@
 ## Можливості
 
 - Список сетів (своїх класів або всіх) з пошуком, лічильником зібраного і фільтром «сховати зібрані».
-- Фільтр за доповненням і за типом броні (тканина, шкіра, кольчуга, лати).
-- Зброя: у тому ж меню типу обираєш категорію (мечі, луки, посохи...), і список показує всі вигляди зброї з позначкою, чи є вони в тебе, та джерелами, як для речей сету.
+- Окремі речі, не лише сетові: у меню перегляду обираєш слот (шоломи, плечі, нагрудники...) або тип зброї (мечі, луки, посохи...), і список показує всі вигляди, які зараз можна отримати (так само, як стандартна колекція), з позначкою, чи є вони в тебе, та джерелами й маршрутом, як для речей сету.
+- Фільтр за доповненням і за типом броні (тканина, шкіра, кольчуга, лати) для сетів і окремих речей.
 - Сортування: за доповненням (новіші або старіші спершу), за назвою, або «найменше бракує» (майже зібрані сети вгорі).
 - Модель персонажа в сеті; Ctrl-клік по речі приміряє її, Shift-клік вставляє лінк у чат.
 - Клік по речі показує всі способи її отримати, зокрема інші речі з тим самим виглядом (будь-яка з них зараховує слот):
@@ -55,8 +55,8 @@ It lists transmog sets, shows which pieces you are missing and where each one co
 ### Features
 
 - Set browser (your class or all classes) with search, collected counter and a "hide completed" filter.
-- Filter by expansion and by armor type (cloth, leather, mail, plate).
-- Weapons: pick a weapon category in the same type menu to list every weapon appearance, collected or not, with its sources.
+- Individual items, not only set pieces: pick a slot (head, shoulder, chest...) or a weapon type (swords, bows, staves...) in the view menu to list every appearance that can currently be obtained (the same list as the default collection), collected or not, with sources and routes.
+- Filter by expansion and by armor type (cloth, leather, mail, plate) for sets and items.
 - Sorting: by expansion (newest or oldest first), by name, or "fewest missing first".
 - Character model wearing the set; Ctrl-click a piece to try it on, Shift-click to link it.
 - Click a piece to see every way to get it, including other items that share the appearance:

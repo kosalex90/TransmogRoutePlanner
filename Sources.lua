@@ -118,24 +118,28 @@ function S.CountSet(setID)
     return have, total
 end
 
--- Armor type of a set (Enum.ItemArmorSubclass: 1 cloth, 2 leather, 3 mail, 4 plate),
--- read from its pieces. Cloaks are always "cloth", so they are skipped.
+-- Armor type (Enum.ItemArmorSubclass: 1 cloth, 2 leather, 3 mail, 4 plate), or 0 for
+-- pieces without one. Cloaks are always "cloth" in item data, so they count as 0.
 local ARMOR_CLASS = Enum.ItemClass and Enum.ItemClass.Armor or 4
 local armorTypes = {}
 
+function S.ItemArmorType(itemID)
+    local _, _, _, equipLoc, _, classID, subclassID = C_Item.GetItemInfoInstant(itemID)
+    if classID == ARMOR_CLASS and equipLoc ~= "INVTYPE_CLOAK" and subclassID and subclassID >= 1 and subclassID <= 4 then
+        return subclassID
+    end
+    return 0
+end
+
+-- A set's armor type is that of its first piece that has one.
 function S.SetArmorType(setID)
     local cached = armorTypes[setID]
     if cached then return cached end
     local result = 0
     for _, primary in ipairs(C_TransmogSets.GetSetPrimaryAppearances(setID) or {}) do
         local info = C_TransmogCollection.GetSourceInfo(primary.appearanceID)
-        if info then
-            local _, _, _, equipLoc, _, classID, subclassID = C_Item.GetItemInfoInstant(info.itemID)
-            if classID == ARMOR_CLASS and equipLoc ~= "INVTYPE_CLOAK" and subclassID and subclassID >= 1 and subclassID <= 4 then
-                result = subclassID
-                break
-            end
-        end
+        result = info and S.ItemArmorType(info.itemID) or 0
+        if result ~= 0 then break end
     end
     armorTypes[setID] = result
     return result
@@ -158,27 +162,29 @@ function S.ItemExpansion(itemID)
 end
 
 local MAX_COLLECTION_CATEGORY = 40
-local weaponCategories
+local armorCategories, weaponCategories
 
-function S.WeaponCategories()
-    if weaponCategories then return weaponCategories end
-    local list = {}
+-- Wardrobe categories split into armor slots (head, chest...) and weapon types.
+function S.Categories()
+    if armorCategories then return armorCategories, weaponCategories end
+    local armor, weapons = {}, {}
     for id = 1, MAX_COLLECTION_CATEGORY do
         local name, isWeapon = C_TransmogCollection.GetCategoryInfo(id)
-        if name and isWeapon then
+        if name then
+            local list = isWeapon and weapons or armor
             list[#list + 1] = { id = id, name = name }
         end
     end
     -- Only cache a real answer: the menu may first ask before collection data is ready.
-    if #list > 0 then weaponCategories = list end
-    return list
+    if #armor > 0 then armorCategories, weaponCategories = armor, weapons end
+    return armor, weapons
 end
 
--- One entry per weapon appearance of a category: { visualID, sourceID, collected, usable }.
-local weaponAppearances = {}
+-- One entry per appearance of a category: { visualID, sourceID, collected, usable }.
+local categoryAppearances = {}
 
-function S.GetWeaponAppearances(categoryID)
-    local list = weaponAppearances[categoryID]
+function S.GetCategoryAppearances(categoryID)
+    local list = categoryAppearances[categoryID]
     if list then return list end
     list = {}
     for _, app in ipairs(C_TransmogCollection.GetCategoryAppearances(categoryID) or {}) do
@@ -190,12 +196,12 @@ function S.GetWeaponAppearances(categoryID)
             end
         end
     end
-    weaponAppearances[categoryID] = list
+    categoryAppearances[categoryID] = list
     return list
 end
 
 function S.InvalidateCollection()
-    wipe(weaponAppearances)
+    wipe(categoryAppearances)
 end
 
 local function UnknownHint(sourceType)

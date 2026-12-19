@@ -91,6 +91,12 @@ events:SetScript("OnEvent", function(_, event, arg1)
         TMRP_DB = TMRP_DB or {}
         TMRP_DB.vendors = TMRP_DB.vendors or {}
         TMRP_DB.quests = TMRP_DB.quests or {}
+        -- 0.2 kept armor type and weapon category in one "typeFilter" value.
+        if TMRP_DB.typeFilter then
+            TMRP_DB.armor = TMRP_DB.armor or tonumber(TMRP_DB.typeFilter:match("^armor(%d)$"))
+            TMRP_DB.category = TMRP_DB.category or tonumber(TMRP_DB.typeFilter:match("^weapon(%d+)$"))
+            TMRP_DB.typeFilter = nil
+        end
         events:UnregisterEvent("ADDON_LOADED")
     elseif event == "MERCHANT_SHOW" or event == "MERCHANT_UPDATE" then
         LearnMerchant()

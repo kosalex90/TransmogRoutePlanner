@@ -1,4 +1,4 @@
--- UI: set/weapon browser (left), dressed model (middle), pieces and their sources (right).
+-- UI: set/item browser (left), dressed model (middle), pieces and their sources (right).
 local _, ns = ...
 local S = ns.Sources
 
@@ -11,7 +11,7 @@ local SLOT_ROWS, SLOT_ROW_H = 10, 24
 local OPTION_ROWS = 6
 
 -- Filtered, sorted list entries: { set = <C_TransmogSets set> } or
--- { weapon = <S.GetWeaponAppearances entry>, info = <source info> }.
+-- { item = <S.GetCategoryAppearances entry>, info = <source info> }.
 local entries = {}
 local counts = {}        -- setID -> { have, total }
 local offset = 0
@@ -115,7 +115,8 @@ end
 Check("All classes", "allClasses", 8)
 Check("Hide completed", "hideCompleted", 110)
 
--- Dropdowns: expansion filter, type filter (armor type or a weapon category), sort.
+-- Dropdowns: expansion, view (sets or one collection category: armor slot / weapon type),
+-- armor type (sets and armor pieces), sort.
 local dropdowns = {}
 local function Dropdown(width, x, y, build)
     local dd = CreateFrame("DropdownButton", nil, left, "WowStyle1DropdownTemplate")
@@ -147,19 +148,28 @@ Dropdown(140, 8, -58, function(_, root)
 end)
 
 Dropdown(140, 152, -58, function(_, root)
-    root:CreateTitle("Sets")
-    Radio(root, "All armor types", "typeFilter", nil)
-    for armor = 1, 4 do
-        Radio(root, S.ArmorTypeName(armor), "typeFilter", "armor" .. armor)
+    Radio(root, "Sets", "category", nil)
+    local armor, weapons = S.Categories()
+    root:CreateDivider()
+    root:CreateTitle("Items")
+    for _, category in ipairs(armor) do
+        Radio(root, category.name, "category", category.id)
     end
     root:CreateDivider()
     root:CreateTitle("Weapons")
-    for _, category in ipairs(S.WeaponCategories()) do
-        Radio(root, category.name, "typeFilter", "weapon" .. category.id)
+    for _, category in ipairs(weapons) do
+        Radio(root, category.name, "category", category.id)
     end
 end)
 
 Dropdown(140, 8, -84, function(_, root)
+    Radio(root, "All armor types", "armor", nil)
+    for armor = 1, 4 do
+        Radio(root, S.ArmorTypeName(armor), "armor", armor)
+    end
+end)
+
+Dropdown(140, 152, -84, function(_, root)
     Radio(root, "Expansion: newest first", "sort", nil)
     Radio(root, "Expansion: oldest first", "sort", "expOld")
     Radio(root, "Name", "sort", "name")
@@ -167,7 +177,8 @@ Dropdown(140, 8, -84, function(_, root)
 end)
 
 local resultCount = Label(left, "GameFontDisableSmall")
-resultCount:SetPoint("TOPLEFT", 160, -90)
+resultCount:SetPoint("TOPRIGHT", -10, -38)
+resultCount:SetJustifyH("RIGHT")
 
 local scrollBar = CreateFrame("Slider", nil, left, "BackdropTemplate")
 scrollBar:SetPoint("TOPRIGHT", -6, LIST_TOP)
@@ -207,7 +218,7 @@ for i = 1, LIST_ROWS do
         if self.entry.set then
             UI:SelectSet(self.entry.set.setID)
         else
-            UI:SelectWeapon(self.entry.weapon)
+            UI:SelectItem(self.entry.item)
         end
     end)
     listRows[i] = row
@@ -397,15 +408,19 @@ local function SetCount(setID)
     return c[1], c[2]
 end
 
+-- Pieces without an armor type (cloaks, shirts, tabards, cosmetic sets) fit every filter.
+local function ArmorMatches(armorType)
+    return TMRP_DB.armor == nil or armorType == 0 or armorType == TMRP_DB.armor
+end
+
 local function AddSets(query)
     local faction = UnitFactionGroup("player")
-    local armor = TMRP_DB.typeFilter and tonumber(TMRP_DB.typeFilter:match("^armor(%d)$"))
     for _, set in ipairs(C_TransmogSets.GetAllSets() or {}) do
         local visible = (TMRP_DB.allClasses or (set.validForCharacter and (not set.requiredFaction or set.requiredFaction == faction)))
             and not (TMRP_DB.hideCompleted and set.collected)
             and not (set.hiddenUntilCollected and not set.collected)
             and (TMRP_DB.expansion == nil or set.expansionID == TMRP_DB.expansion)
-            and (not armor or S.SetArmorType(set.setID) == armor)
+            and ArmorMatches(S.SetArmorType(set.setID))
             and Matches(query, set.name, set.label, set.description)
         if visible then
             local have, total = SetCount(set.setID)
@@ -417,15 +432,18 @@ local function AddSets(query)
     end
 end
 
-local function AddWeapons(categoryID, query)
-    for _, app in ipairs(S.GetWeaponAppearances(categoryID)) do
+-- Every appearance of one collection category, as listed by the Blizzard wardrobe
+-- (it leaves out appearances that cannot be obtained).
+local function AddItems(categoryID, query)
+    for _, app in ipairs(S.GetCategoryAppearances(categoryID)) do
         local info = C_TransmogCollection.GetSourceInfo(app.sourceID)
-        if info and (TMRP_DB.allClasses or app.usable) and not (TMRP_DB.hideCompleted and app.collected) then
+        if info and (TMRP_DB.allClasses or app.usable) and not (TMRP_DB.hideCompleted and app.collected)
+            and ArmorMatches(S.ItemArmorType(info.itemID)) then
             -- Unknown until the item data arrives; GET_ITEM_INFO_RECEIVED rebuilds the list.
             local expansionID = S.ItemExpansion(info.itemID)
             if (TMRP_DB.expansion == nil or expansionID == TMRP_DB.expansion) and Matches(query, info.name) then
                 entries[#entries + 1] = {
-                    weapon = app, info = info, name = S.ItemName(info), order = app.visualID,
+                    item = app, info = info, name = S.ItemName(info), order = app.visualID,
                     expansionID = expansionID or -1, missing = app.collected and 0 or 1,
                 }
             end
@@ -452,15 +470,14 @@ end
 
 function UI:BuildList()
     local query = strtrim(search:GetText() or ""):lower()
-    local weaponCategory = TMRP_DB.typeFilter and tonumber(TMRP_DB.typeFilter:match("^weapon(%d+)$"))
     wipe(entries)
-    if weaponCategory then
-        AddWeapons(weaponCategory, query)
+    if TMRP_DB.category then
+        AddItems(TMRP_DB.category, query)
     else
         AddSets(query)
     end
     table.sort(entries, Compare)
-    resultCount:SetText(string.format("%d %s", #entries, weaponCategory and "weapons" or "sets"))
+    resultCount:SetText(string.format("%d %s", #entries, TMRP_DB.category and "items" or "sets"))
 
     local maxOffset = math.max(0, #entries - LIST_ROWS)
     offset = math.min(offset, maxOffset)
@@ -491,8 +508,8 @@ function UI:UpdateListRows()
             row:Show()
         elseif entry then
             row.name:SetText(QualityHex(entry.info.quality) .. entry.name .. "|r")
-            row.count:SetText(entry.weapon.collected and READY or NOT_READY)
-            row.selected:SetShown(entry.weapon.visualID == selectedVisualID)
+            row.count:SetText(entry.item.collected and READY or NOT_READY)
+            row.selected:SetShown(entry.item.visualID == selectedVisualID)
             row:Show()
         else
             row:Hide()
@@ -581,7 +598,7 @@ function UI:SelectSet(setID)
     ShowSelection()
 end
 
-function UI:SelectWeapon(appearance)
+function UI:SelectItem(appearance)
     selectedSetID, selectedSourceID, selectedVisualID = nil, appearance.sourceID, appearance.visualID
     ShowSelection()
 end
