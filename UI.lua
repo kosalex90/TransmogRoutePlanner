@@ -5,8 +5,8 @@ local S = ns.Sources
 local UI = {}
 ns.UI = UI
 
-local LIST_ROWS, LIST_ROW_H = 19, 22
-local LIST_TOP = -110
+local LIST_ROWS, LIST_ROW_H = 18, 22
+local LIST_TOP = -136
 local SLOT_ROWS, SLOT_ROW_H = 10, 24
 local OPTION_ROWS = 6
 
@@ -174,6 +174,16 @@ Dropdown(140, 152, -84, function(_, root)
     Radio(root, "Expansion: oldest first", "sort", "expOld")
     Radio(root, "Name", "sort", "name")
     Radio(root, "Fewest missing first", "sort", "missing")
+    Radio(root, "Source (raid, dungeon, quest...)", "sort", "source")
+end)
+
+Dropdown(140, 8, -110, function(_, root)
+    Radio(root, "All sources", "source", nil)
+    Radio(root, "PvE (not PvP)", "source", "pve")
+    root:CreateDivider()
+    for _, key in ipairs(S.SOURCE_KEYS) do
+        Radio(root, S.SourceLabel(key), "source", key)
+    end
 end)
 
 local resultCount = Label(left, "GameFontDisableSmall")
@@ -421,12 +431,14 @@ local function AddSets(query)
             and not (set.hiddenUntilCollected and not set.collected)
             and (TMRP_DB.expansion == nil or set.expansionID == TMRP_DB.expansion)
             and ArmorMatches(S.SetArmorType(set.setID))
+            and S.SourceMatches(S.SetSourceKeys(set), TMRP_DB.source)
             and Matches(query, set.name, set.label, set.description)
         if visible then
             local have, total = SetCount(set.setID)
             entries[#entries + 1] = {
                 set = set, name = set.name, order = set.uiOrder or 0,
                 expansionID = set.expansionID or 0, missing = total - have,
+                sourceRank = S.SourceRank(S.SetSourceKeys(set)),
             }
         end
     end
@@ -438,13 +450,15 @@ local function AddItems(categoryID, query)
     for _, app in ipairs(S.GetCategoryAppearances(categoryID)) do
         local info = C_TransmogCollection.GetSourceInfo(app.sourceID)
         if info and (TMRP_DB.allClasses or app.usable) and not (TMRP_DB.hideCompleted and app.collected)
-            and ArmorMatches(S.ItemArmorType(info.itemID)) then
+            and ArmorMatches(S.ItemArmorType(info.itemID))
+            and S.SourceMatches(S.AppearanceSourceKeys(app.visualID), TMRP_DB.source) then
             -- Unknown until the item data arrives; GET_ITEM_INFO_RECEIVED rebuilds the list.
             local expansionID = S.ItemExpansion(info.itemID)
             if (TMRP_DB.expansion == nil or expansionID == TMRP_DB.expansion) and Matches(query, info.name) then
                 entries[#entries + 1] = {
                     item = app, info = info, name = S.ItemName(info), order = app.visualID,
                     expansionID = expansionID or -1, missing = app.collected and 0 or 1,
+                    sourceRank = S.SourceRank(S.AppearanceSourceKeys(app.visualID)),
                 }
             end
         end
@@ -458,7 +472,9 @@ end
 
 local function Compare(a, b)
     local mode = TMRP_DB.sort
-    if mode == "missing" and MissingKey(a) ~= MissingKey(b) then
+    if mode == "source" and a.sourceRank ~= b.sourceRank then
+        return a.sourceRank < b.sourceRank
+    elseif mode == "missing" and MissingKey(a) ~= MissingKey(b) then
         return MissingKey(a) < MissingKey(b)
     elseif (mode == nil or mode == "expOld") and a.expansionID ~= b.expansionID then
         if mode == "expOld" then return a.expansionID < b.expansionID end

@@ -22,10 +22,11 @@ local ENTRANCE_OVERRIDES = {
 local MAX_UI_MAP_ID = 3000
 
 local instanceIDs -- localized instance name -> journalInstanceID
+local raidFlags   -- localized instance name -> true (raid) / false (dungeon)
 local entrances   -- journalInstanceID -> { mapID, x, y, mapType }
 
 local function BuildInstanceIndex()
-    instanceIDs = {}
+    instanceIDs, raidFlags = {}, {}
     local current = EJ_GetCurrentTier()
     for tier = 1, EJ_GetNumTiers() do
         EJ_SelectTier(tier)
@@ -34,6 +35,7 @@ local function BuildInstanceIndex()
             local id, name = EJ_GetInstanceByIndex(i, isRaid)
             while id do
                 instanceIDs[name] = instanceIDs[name] or id
+                if raidFlags[name] == nil then raidFlags[name] = isRaid end
                 i = i + 1
                 id, name = EJ_GetInstanceByIndex(i, isRaid)
             end
@@ -345,4 +347,120 @@ function S.GetOptions(sourceID, hint)
 
     -- Sources with no location only matter when nothing else is known.
     return #options > 0 and options or unknown
+end
+
+-- Source categories ---------------------------------------------------------------
+-- Used to filter and sort by where things come from. Blizzard has no PvP flag, so
+-- (like ExtendedSets) a set is PvP when its description is a PvP tier name, and an
+-- item is PvP when it belongs to such a set.
+
+-- Menu order; also the sort order.
+S.SOURCE_KEYS = { "raid", "dungeon", "quest", "vendor", "world", "achievement", "profession", "tradingpost", "pvp", "other" }
+
+local SOURCE_LABELS = {
+    raid = RAIDS or "Raids",
+    dungeon = DUNGEONS or "Dungeons",
+    quest = TRANSMOG_SOURCE_2 or "Quest",
+    vendor = TRANSMOG_SOURCE_3 or "Vendor",
+    world = TRANSMOG_SOURCE_4 or "World Drop",
+    achievement = TRANSMOG_SOURCE_7 or "Achievement",
+    profession = TRANSMOG_SOURCE_8 or "Profession",
+    tradingpost = TRANSMOG_SOURCE_10 or "Trading Post",
+    pvp = PVP or "PvP",
+    other = OTHER or "Other",
+}
+
+function S.SourceLabel(key)
+    return SOURCE_LABELS[key] or key
+end
+
+local TYPE_KEYS = {
+    [QUEST] = "quest",
+    [VENDOR] = "vendor",
+    [SOURCE.WorldDrop or 4] = "world",
+    [SOURCE.Achievement or 7] = "achievement",
+    [SOURCE.Profession or 8] = "profession",
+    [SOURCE.TradingPost or 10] = "tradingpost",
+}
+
+-- English set descriptions of PvP tiers (lower case).
+local PVP_DESCRIPTIONS = {
+    honor = true, gladiator = true, elite = true, warfront = true, aspirant = true,
+    combatant = true, ["combatant i"] = true, ["combatant ii"] = true, duelist = true, rival = true,
+}
+
+function S.IsPvPSet(set)
+    local desc = set and set.description and set.description:lower()
+    local label = set and set.label and set.label:lower()
+    return (desc and PVP_DESCRIPTIONS[desc]) or (label and label:find("gladiator", 1, true)) and true or false
+end
+
+function S.IsRaid(instanceName)
+    if not raidFlags then BuildInstanceIndex() end
+    return raidFlags[instanceName]
+end
+
+-- Adds the categories of one source to keys. hintInstance: the raid named by the
+-- set, for tier pieces that Blizzard lists as boss drops without drop data.
+local function AddSourceKeys(sourceID, keys, hintInstance)
+    local si = C_TransmogCollection.GetSourceInfo(sourceID)
+    if not si then return end
+    if si.sourceType == JOURNAL then
+        local drops = C_TransmogCollection.GetAppearanceSourceDrops(sourceID) or {}
+        local instance = drops[1] and drops[1].instance or hintInstance
+        local isRaid = instance and S.IsRaid(instance)
+        if isRaid == nil then
+            keys.other = true
+        else
+            keys[isRaid and "raid" or "dungeon"] = true
+        end
+    else
+        keys[TYPE_KEYS[si.sourceType] or "other"] = true
+    end
+end
+
+local setKeys, appearanceKeys = {}, {}
+
+function S.SetSourceKeys(set)
+    local keys = setKeys[set.setID]
+    if keys then return keys end
+    keys = {}
+    for _, primary in ipairs(C_TransmogSets.GetSetPrimaryAppearances(set.setID) or {}) do
+        AddSourceKeys(primary.appearanceID, keys, set.label)
+    end
+    if S.IsPvPSet(set) then keys.pvp = true end
+    setKeys[set.setID] = keys
+    return keys
+end
+
+-- All sources of an appearance count: any of them gets you the look.
+function S.AppearanceSourceKeys(visualID)
+    local keys = appearanceKeys[visualID]
+    if keys then return keys end
+    keys = {}
+    for _, sid in ipairs(C_TransmogCollection.GetAllAppearanceSources(visualID) or {}) do
+        AddSourceKeys(sid, keys)
+        local sets = C_TransmogSets.GetSetsContainingSourceID and C_TransmogSets.GetSetsContainingSourceID(sid)
+        for _, entry in ipairs(sets or {}) do
+            local setID = type(entry) == "table" and entry.setID or entry
+            if S.IsPvPSet(C_TransmogSets.GetSetInfo(setID)) then keys.pvp = true end
+        end
+    end
+    appearanceKeys[visualID] = keys
+    return keys
+end
+
+-- filter: nil (all), "pve" (anything not PvP) or one of S.SOURCE_KEYS.
+function S.SourceMatches(keys, filter)
+    if filter == nil then return true end
+    if filter == "pve" then return not keys.pvp end
+    return keys[filter] == true
+end
+
+-- Position of the first category, for sorting.
+function S.SourceRank(keys)
+    for i, key in ipairs(S.SOURCE_KEYS) do
+        if keys[key] then return i end
+    end
+    return #S.SOURCE_KEYS + 1
 end

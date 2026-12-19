@@ -10,6 +10,7 @@
 - Список сетів (своїх класів або всіх) з пошуком, лічильником зібраного і фільтром «сховати зібрані».
 - Окремі речі, не лише сетові: у меню перегляду обираєш слот (шоломи, плечі, нагрудники...) або тип зброї (мечі, луки, посохи...), і список показує всі вигляди, які зараз можна отримати (так само, як стандартна колекція), з позначкою, чи є вони в тебе, та джерелами й маршрутом, як для речей сету.
 - Фільтр за доповненням і за типом броні (тканина, шкіра, кольчуга, лати) для сетів і окремих речей.
+- Фільтр і сортування за джерелом: PvE / PvP, рейди, данжі, квести, вендори, світовий дроп, досягнення, професії, Trading Post. PvP визначається за назвою PvP-сету (Gladiator, Combatant, Honor...), бо окремої позначки Blizzard не дає.
 - Сортування: за доповненням (новіші або старіші спершу), за назвою, або «найменше бракує» (майже зібрані сети вгорі).
 - Модель персонажа в сеті; Ctrl-клік по речі приміряє її, Shift-клік вставляє лінк у чат.
 - Клік по речі показує всі способи її отримати, зокрема інші речі з тим самим виглядом (будь-яка з них зараховує слот):
@@ -62,6 +63,7 @@ It lists transmog sets, shows which pieces you are missing and where each one co
 - Set browser (your class or all classes) with search, collected counter and a "hide completed" filter.
 - Individual items, not only set pieces: pick a slot (head, shoulder, chest...) or a weapon type (swords, bows, staves...) in the view menu to list every appearance that can currently be obtained (the same list as the default collection), collected or not, with sources and routes.
 - Filter by expansion and by armor type (cloth, leather, mail, plate) for sets and items.
+- Filter and sort by source: PvE / PvP, raids, dungeons, quests, vendors, world drops, achievements, professions, Trading Post. PvP is detected from PvP set names (Gladiator, Combatant, Honor...), as Blizzard has no PvP flag.
 - Sorting: by expansion (newest or oldest first), by name, or "fewest missing first".
 - Character model wearing the set; Ctrl-click a piece to try it on, Shift-click to link it.
 - Click a piece to see every way to get it, including other items that share the appearance:
