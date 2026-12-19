@@ -1,0 +1,12 @@
+package-as: TransmogRoutePlanner
+
+optional-dependencies:
+  - tomtom
+  - all-the-things
+  - farstriderlib
+  - farstriderlib-data
+
+ignore:
+  - README.md
+  - docs
+  - dist
