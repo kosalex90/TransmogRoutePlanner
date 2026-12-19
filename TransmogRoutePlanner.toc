@@ -1,4 +1,4 @@
-﻿## Interface: 120107
+## Interface: 120107
 ## Title: Transmog Route Planner
 ## Notes: Browse transmog sets, see which pieces you are missing, where they come from, and get a route there (TomTom / FarstriderLib).
 ## Author: kosalex90
