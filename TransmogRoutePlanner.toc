@@ -2,7 +2,7 @@
 ## Title: Transmog Route Planner
 ## Notes: Browse transmog sets, see which pieces you are missing, where they come from, and get a route there (TomTom / FarstriderLib).
 ## Author: kosalex90
-## Version: 0.4.0
+## Version: 0.4.1
 ## IconTexture: Interface\Icons\INV_Chest_Cloth_17
 ## OptionalDeps: TomTom, FarstriderLib, FarstriderLibData, AllTheThings
 ## SavedVariables: TMRP_DB

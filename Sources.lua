@@ -169,7 +169,9 @@ function S.Categories()
     if armorCategories then return armorCategories, weaponCategories end
     local armor, weapons = {}, {}
     for id = 1, MAX_COLLECTION_CATEGORY do
-        local name, isWeapon = C_TransmogCollection.GetCategoryInfo(id)
+        -- Past the last category the API raises an error instead of returning nil.
+        local ok, name, isWeapon = pcall(C_TransmogCollection.GetCategoryInfo, id)
+        if not ok then break end
         if name then
             local list = isWeapon and weapons or armor
             list[#list + 1] = { id = id, name = name }
