@@ -8,6 +8,7 @@
 ## SavedVariables: TMRP_DB
 ## AddonCompartmentFunc: TMRP_Toggle
 ## Category: Collections
+## X-Curse-Project-ID: 1886191
 ## X-Website: https://github.com/kosalex90/TransmogRoutePlanner
 
 Core.lua
