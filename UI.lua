@@ -1,18 +1,24 @@
--- UI: set browser (left), dressed model (middle), set pieces and their sources (right).
+-- UI: set/weapon browser (left), dressed model (middle), pieces and their sources (right).
 local _, ns = ...
 local S = ns.Sources
 
 local UI = {}
 ns.UI = UI
 
-local SET_ROWS, SET_ROW_H = 21, 22
+local LIST_ROWS, LIST_ROW_H = 19, 22
+local LIST_TOP = -110
 local SLOT_ROWS, SLOT_ROW_H = 10, 24
 local OPTION_ROWS = 6
 
-local sets = {}          -- filtered, sorted list of set tables from C_TransmogSets
+-- Filtered, sorted list entries: { set = <C_TransmogSets set> } or
+-- { weapon = <S.GetWeaponAppearances entry>, info = <source info> }.
+local entries = {}
 local counts = {}        -- setID -> { have, total }
 local offset = 0
-local selectedSetID, selectedSourceID
+local selectedSetID, selectedSourceID, selectedVisualID
+
+local READY = "|TInterface\\RaidFrame\\ReadyCheck-Ready:14|t"
+local NOT_READY = "|TInterface\\RaidFrame\\ReadyCheck-NotReady:14|t"
 
 local function Backdrop(frame, alpha)
     frame:SetBackdrop({
@@ -86,7 +92,7 @@ local search = CreateFrame("EditBox", nil, left, "InputBoxTemplate")
 search:SetSize(280, 20)
 search:SetPoint("TOPLEFT", 14, -8)
 search:SetAutoFocus(false)
-search:SetScript("OnTextChanged", function() offset = 0; UI:BuildSetList() end)
+search:SetScript("OnTextChanged", function() offset = 0; UI:BuildList() end)
 search:SetScript("OnEscapePressed", search.ClearFocus)
 local searchHint = Label(search, "GameFontDisableSmall", SEARCH or "Search")
 searchHint:SetPoint("LEFT", 4, 0)
@@ -102,15 +108,69 @@ local function Check(label, key, x)
     cb:SetScript("OnClick", function(self)
         TMRP_DB[key] = self:GetChecked()
         offset = 0
-        UI:BuildSetList()
+        UI:BuildList()
     end)
     return cb
 end
 Check("All classes", "allClasses", 8)
 Check("Hide completed", "hideCompleted", 110)
 
+-- Dropdowns: expansion filter, type filter (armor type or a weapon category), sort.
+local dropdowns = {}
+local function Dropdown(width, x, y, build)
+    local dd = CreateFrame("DropdownButton", nil, left, "WowStyle1DropdownTemplate")
+    dropdowns[#dropdowns + 1] = dd
+    dd:SetWidth(width)
+    dd:SetPoint("TOPLEFT", x, y)
+    dd:SetupMenu(build)
+    return dd
+end
+
+local function Radio(root, text, key, value)
+    root:CreateRadio(text,
+        -- The menu is generated at load time, before saved variables exist.
+        function() return TMRP_DB ~= nil and TMRP_DB[key] == value end,
+        function()
+            TMRP_DB[key] = value
+            offset = 0
+            UI:BuildList()
+        end)
+end
+
+Dropdown(140, 8, -58, function(_, root)
+    Radio(root, "All expansions", "expansion", nil)
+    local id = 0
+    while _G["EXPANSION_NAME" .. id] do id = id + 1 end
+    for expansionID = id - 1, 0, -1 do
+        Radio(root, S.ExpansionName(expansionID), "expansion", expansionID)
+    end
+end)
+
+Dropdown(140, 152, -58, function(_, root)
+    root:CreateTitle("Sets")
+    Radio(root, "All armor types", "typeFilter", nil)
+    for armor = 1, 4 do
+        Radio(root, S.ArmorTypeName(armor), "typeFilter", "armor" .. armor)
+    end
+    root:CreateDivider()
+    root:CreateTitle("Weapons")
+    for _, category in ipairs(S.WeaponCategories()) do
+        Radio(root, category.name, "typeFilter", "weapon" .. category.id)
+    end
+end)
+
+Dropdown(140, 8, -84, function(_, root)
+    Radio(root, "Expansion: newest first", "sort", nil)
+    Radio(root, "Expansion: oldest first", "sort", "expOld")
+    Radio(root, "Name", "sort", "name")
+    Radio(root, "Fewest missing first", "sort", "missing")
+end)
+
+local resultCount = Label(left, "GameFontDisableSmall")
+resultCount:SetPoint("TOPLEFT", 160, -90)
+
 local scrollBar = CreateFrame("Slider", nil, left, "BackdropTemplate")
-scrollBar:SetPoint("TOPRIGHT", -6, -60)
+scrollBar:SetPoint("TOPRIGHT", -6, LIST_TOP)
 scrollBar:SetPoint("BOTTOMRIGHT", -6, 8)
 scrollBar:SetWidth(12)
 scrollBar:SetOrientation("VERTICAL")
@@ -122,15 +182,15 @@ scrollBar:SetScript("OnValueChanged", function(_, value)
     value = math.floor(value + 0.5)
     if value ~= offset then
         offset = value
-        UI:UpdateSetRows()
+        UI:UpdateListRows()
     end
 end)
 
-local setRows = {}
-for i = 1, SET_ROWS do
+local listRows = {}
+for i = 1, LIST_ROWS do
     local row = CreateFrame("Button", nil, left)
-    row:SetHeight(SET_ROW_H)
-    row:SetPoint("TOPLEFT", 8, -60 - (i - 1) * SET_ROW_H)
+    row:SetHeight(LIST_ROW_H)
+    row:SetPoint("TOPLEFT", 8, LIST_TOP - (i - 1) * LIST_ROW_H)
     row:SetPoint("RIGHT", scrollBar, "LEFT", -4, 0)
     row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
     row.selected = row:CreateTexture(nil, "BACKGROUND")
@@ -143,13 +203,19 @@ for i = 1, SET_ROWS do
     row.name:SetPoint("LEFT", 2, 0)
     row.name:SetPoint("RIGHT", row.count, "LEFT", -4, 0)
     row.name:SetWordWrap(false)
-    row:SetScript("OnClick", function(self) UI:SelectSet(self.setID) end)
-    setRows[i] = row
+    row:SetScript("OnClick", function(self)
+        if self.entry.set then
+            UI:SelectSet(self.entry.set.setID)
+        else
+            UI:SelectWeapon(self.entry.weapon)
+        end
+    end)
+    listRows[i] = row
 end
 
 left:EnableMouseWheel(true)
 left:SetScript("OnMouseWheel", function(_, delta)
-    scrollBar:SetValue(offset - delta * (IsShiftKeyDown() and SET_ROWS or 3))
+    scrollBar:SetValue(offset - delta * (IsShiftKeyDown() and LIST_ROWS or 3))
 end)
 
 -- Middle: model --------------------------------------------------------------
@@ -313,57 +379,120 @@ end
 
 -- Data / refresh -------------------------------------------------------------
 
-local function Matches(set, query)
+local function Matches(query, ...)
     if query == "" then return true end
-    return set.name:lower():find(query, 1, true)
-        or (set.label and set.label:lower():find(query, 1, true))
-        or (set.description and set.description:lower():find(query, 1, true))
+    for i = 1, select("#", ...) do
+        local text = select(i, ...)
+        if text and text:lower():find(query, 1, true) then return true end
+    end
+    return false
 end
 
-function UI:BuildSetList()
-    local query = strtrim(search:GetText() or ""):lower()
+local function SetCount(setID)
+    local c = counts[setID]
+    if not c then
+        c = { S.CountSet(setID) }
+        counts[setID] = c
+    end
+    return c[1], c[2]
+end
+
+local function AddSets(query)
     local faction = UnitFactionGroup("player")
-    wipe(sets)
+    local armor = TMRP_DB.typeFilter and tonumber(TMRP_DB.typeFilter:match("^armor(%d)$"))
     for _, set in ipairs(C_TransmogSets.GetAllSets() or {}) do
         local visible = (TMRP_DB.allClasses or (set.validForCharacter and (not set.requiredFaction or set.requiredFaction == faction)))
             and not (TMRP_DB.hideCompleted and set.collected)
             and not (set.hiddenUntilCollected and not set.collected)
-        if visible and Matches(set, query) then sets[#sets + 1] = set end
+            and (TMRP_DB.expansion == nil or set.expansionID == TMRP_DB.expansion)
+            and (not armor or S.SetArmorType(set.setID) == armor)
+            and Matches(query, set.name, set.label, set.description)
+        if visible then
+            local have, total = SetCount(set.setID)
+            entries[#entries + 1] = {
+                set = set, name = set.name, order = set.uiOrder or 0,
+                expansionID = set.expansionID or 0, missing = total - have,
+            }
+        end
     end
-    table.sort(sets, function(a, b)
-        if (a.expansionID or 0) ~= (b.expansionID or 0) then return (a.expansionID or 0) > (b.expansionID or 0) end
-        if a.name ~= b.name then return a.name < b.name end
-        return (a.uiOrder or 0) < (b.uiOrder or 0)
-    end)
-    local maxOffset = math.max(0, #sets - SET_ROWS)
+end
+
+local function AddWeapons(categoryID, query)
+    for _, app in ipairs(S.GetWeaponAppearances(categoryID)) do
+        local info = C_TransmogCollection.GetSourceInfo(app.sourceID)
+        if info and (TMRP_DB.allClasses or app.usable) and not (TMRP_DB.hideCompleted and app.collected) then
+            -- Unknown until the item data arrives; GET_ITEM_INFO_RECEIVED rebuilds the list.
+            local expansionID = S.ItemExpansion(info.itemID)
+            if (TMRP_DB.expansion == nil or expansionID == TMRP_DB.expansion) and Matches(query, info.name) then
+                entries[#entries + 1] = {
+                    weapon = app, info = info, name = S.ItemName(info), order = app.visualID,
+                    expansionID = expansionID or -1, missing = app.collected and 0 or 1,
+                }
+            end
+        end
+    end
+end
+
+-- Completed entries go last in "fewest missing" order: you are after the near-complete ones.
+local function MissingKey(entry)
+    return entry.missing == 0 and math.huge or entry.missing
+end
+
+local function Compare(a, b)
+    local mode = TMRP_DB.sort
+    if mode == "missing" and MissingKey(a) ~= MissingKey(b) then
+        return MissingKey(a) < MissingKey(b)
+    elseif (mode == nil or mode == "expOld") and a.expansionID ~= b.expansionID then
+        if mode == "expOld" then return a.expansionID < b.expansionID end
+        return a.expansionID > b.expansionID
+    end
+    if a.name ~= b.name then return a.name < b.name end
+    return a.order < b.order
+end
+
+function UI:BuildList()
+    local query = strtrim(search:GetText() or ""):lower()
+    local weaponCategory = TMRP_DB.typeFilter and tonumber(TMRP_DB.typeFilter:match("^weapon(%d+)$"))
+    wipe(entries)
+    if weaponCategory then
+        AddWeapons(weaponCategory, query)
+    else
+        AddSets(query)
+    end
+    table.sort(entries, Compare)
+    resultCount:SetText(string.format("%d %s", #entries, weaponCategory and "weapons" or "sets"))
+
+    local maxOffset = math.max(0, #entries - LIST_ROWS)
     offset = math.min(offset, maxOffset)
     scrollBar:SetMinMaxValues(0, maxOffset)
     scrollBar:SetValue(offset)
-    self:UpdateSetRows()
+    self:UpdateListRows()
 end
 
 function UI:InvalidateCounts()
     wipe(counts)
+    S.InvalidateCollection()
 end
 
-function UI:UpdateSetRows()
-    for i, row in ipairs(setRows) do
-        local set = sets[offset + i]
-        if set then
-            local c = counts[set.setID]
-            if not c then
-                c = { S.CountSet(set.setID) }
-                counts[set.setID] = c
-            end
-            local have, total = c[1], c[2]
+function UI:UpdateListRows()
+    for i, row in ipairs(listRows) do
+        local entry = entries[offset + i]
+        row.entry = entry
+        if entry and entry.set then
+            local set = entry.set
+            local have, total = SetCount(set.setID)
             local name = set.name
             if set.description and set.description ~= "" then
                 name = name .. " |cff999999(" .. set.description .. ")|r"
             end
-            row.setID = set.setID
             row.name:SetText(name)
             row.count:SetText(string.format("%s%d/%d|r", have == total and "|cff20ff20" or "|cffffd100", have, total))
             row.selected:SetShown(set.setID == selectedSetID)
+            row:Show()
+        elseif entry then
+            row.name:SetText(QualityHex(entry.info.quality) .. entry.name .. "|r")
+            row.count:SetText(entry.weapon.collected and READY or NOT_READY)
+            row.selected:SetShown(entry.weapon.visualID == selectedVisualID)
             row:Show()
         else
             row:Hide()
@@ -385,7 +514,8 @@ function UI:UpdateSlots()
         local extra = info and ((info.description or "") .. ((info.label and info.label ~= "") and ("  " .. info.label) or "")) or ""
         setInfo:SetText(string.format("Collected %d/%d   %s", have, total, extra))
     elseif selectedSourceID then
-        setTitle:SetText("Single item")
+        local info = C_TransmogCollection.GetSourceInfo(selectedSourceID)
+        setTitle:SetText(info and S.SlotName(info.categoryID) or "")
         setInfo:SetText("")
     else
         setTitle:SetText("Pick a set on the left")
@@ -435,29 +565,35 @@ function UI:UpdateOptions()
     end
 end
 
+local function ShowSelection()
+    UI:UpdateListRows()
+    UI:UpdateSlots()
+    UI:UpdateOptions()
+    DressSet()
+end
+
 function UI:SelectSet(setID)
-    selectedSetID, selectedSourceID = setID, nil
+    selectedSetID, selectedSourceID, selectedVisualID = setID, nil, nil
     -- Preselect the first missing piece: that is usually what you came for.
     for _, item in ipairs(S.GetSetItems(setID)) do
         if not item.collected then selectedSourceID = item.sourceID break end
     end
-    self:UpdateSetRows()
-    self:UpdateSlots()
-    self:UpdateOptions()
-    DressSet()
+    ShowSelection()
+end
+
+function UI:SelectWeapon(appearance)
+    selectedSetID, selectedSourceID, selectedVisualID = nil, appearance.sourceID, appearance.visualID
+    ShowSelection()
 end
 
 function UI:ShowSource(sourceID)
-    selectedSetID, selectedSourceID = nil, sourceID
+    selectedSetID, selectedSourceID, selectedVisualID = nil, sourceID, nil
     if not f:IsShown() then f:Show() end
-    self:UpdateSetRows()
-    self:UpdateSlots()
-    self:UpdateOptions()
-    DressSet()
+    ShowSelection()
 end
 
 function UI:Refresh()
-    self:BuildSetList()
+    self:BuildList()
     self:UpdateSlots()
     self:UpdateOptions()
 end
@@ -471,6 +607,7 @@ function UI:Toggle()
 end
 
 f:SetScript("OnShow", function()
+    for _, dd in ipairs(dropdowns) do dd:GenerateMenu() end
     UI:Refresh()
     DressSet()
 end)

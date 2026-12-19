@@ -118,6 +118,86 @@ function S.CountSet(setID)
     return have, total
 end
 
+-- Armor type of a set (Enum.ItemArmorSubclass: 1 cloth, 2 leather, 3 mail, 4 plate),
+-- read from its pieces. Cloaks are always "cloth", so they are skipped.
+local ARMOR_CLASS = Enum.ItemClass and Enum.ItemClass.Armor or 4
+local armorTypes = {}
+
+function S.SetArmorType(setID)
+    local cached = armorTypes[setID]
+    if cached then return cached end
+    local result = 0
+    for _, primary in ipairs(C_TransmogSets.GetSetPrimaryAppearances(setID) or {}) do
+        local info = C_TransmogCollection.GetSourceInfo(primary.appearanceID)
+        if info then
+            local _, _, _, equipLoc, _, classID, subclassID = C_Item.GetItemInfoInstant(info.itemID)
+            if classID == ARMOR_CLASS and equipLoc ~= "INVTYPE_CLOAK" and subclassID and subclassID >= 1 and subclassID <= 4 then
+                result = subclassID
+                break
+            end
+        end
+    end
+    armorTypes[setID] = result
+    return result
+end
+
+function S.ArmorTypeName(subclassID)
+    local getName = C_Item.GetItemSubClassInfo or GetItemSubClassInfo
+    return getName(ARMOR_CLASS, subclassID) or UNKNOWN
+end
+
+function S.ExpansionName(expansionID)
+    return _G["EXPANSION_NAME" .. tostring(expansionID)] or ("Expansion " .. tostring(expansionID))
+end
+
+-- Expansion an item belongs to; nil until the item data is loaded.
+function S.ItemExpansion(itemID)
+    local expansionID = select(15, C_Item.GetItemInfo(itemID))
+    if expansionID == nil then C_Item.RequestLoadItemDataByID(itemID) end
+    return expansionID
+end
+
+local MAX_COLLECTION_CATEGORY = 40
+local weaponCategories
+
+function S.WeaponCategories()
+    if weaponCategories then return weaponCategories end
+    local list = {}
+    for id = 1, MAX_COLLECTION_CATEGORY do
+        local name, isWeapon = C_TransmogCollection.GetCategoryInfo(id)
+        if name and isWeapon then
+            list[#list + 1] = { id = id, name = name }
+        end
+    end
+    -- Only cache a real answer: the menu may first ask before collection data is ready.
+    if #list > 0 then weaponCategories = list end
+    return list
+end
+
+-- One entry per weapon appearance of a category: { visualID, sourceID, collected, usable }.
+local weaponAppearances = {}
+
+function S.GetWeaponAppearances(categoryID)
+    local list = weaponAppearances[categoryID]
+    if list then return list end
+    list = {}
+    for _, app in ipairs(C_TransmogCollection.GetCategoryAppearances(categoryID) or {}) do
+        if not app.isHideVisual then
+            local sources = C_TransmogCollection.GetAllAppearanceSources(app.visualID)
+            local sourceID = sources and sources[1]
+            if sourceID then
+                list[#list + 1] = { visualID = app.visualID, sourceID = sourceID, collected = app.isCollected, usable = app.isUsable }
+            end
+        end
+    end
+    weaponAppearances[categoryID] = list
+    return list
+end
+
+function S.InvalidateCollection()
+    wipe(weaponAppearances)
+end
+
 local function UnknownHint(sourceType)
     if sourceType == VENDOR then
         return " - vendor location not learned yet (open the vendor once)"
