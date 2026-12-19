@@ -34,7 +34,8 @@ Blizzard не дає координат вендорів і квестодавц
 
 ## Команди
 
-- `/tmrp` відкриває вікно (також є кнопка в меню аддонів біля мінікарти).
+- `/tmrp` відкриває вікно. Також є кнопка на мінікарті (лівий клік відкриває, правий зупиняє маршрут, перетягуванням переміщується, працює і з квадратною мінікартою ElvUI) і пункт у меню аддонів.
+- `/tmrp minimap` ховає або показує кнопку на мінікарті.
 - `/tmrp item <Shift-клік по речі>` показує, де взяти будь-яку річ.
 - `/tmrp stop` зупиняє маршрут.
 
@@ -85,7 +86,8 @@ Raid tier pieces that come from tokens have no Blizzard drop data; the raid is t
 
 ### Commands
 
-- `/tmrp` toggles the window (also in the addon compartment menu).
+- `/tmrp` toggles the window. There is also a minimap button (left-click opens, right-click stops the route, drag to move; works with square minimaps such as ElvUI) and an addon compartment entry.
+- `/tmrp minimap` hides or shows the minimap button.
 - `/tmrp item <shift-click item>` shows where to get any item.
 - `/tmrp stop` stops the current route.
 

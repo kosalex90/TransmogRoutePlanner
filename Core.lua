@@ -130,9 +130,12 @@ SlashCmdList.TMRP = function(msg)
         end
     elseif cmd == "stop" then
         ns.Route:Stop()
+    elseif cmd == "minimap" then
+        ns.SetMinimapButtonShown(TMRP_DB.minimap.hide == true)
     else
         ns.Print("/tmrp - open the planner")
         ns.Print("/tmrp item <shift-click item> - where to get an item")
         ns.Print("/tmrp stop - stop the current route")
+        ns.Print("/tmrp minimap - show / hide the minimap button")
     end
 end
