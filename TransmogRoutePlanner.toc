@@ -1,0 +1,16 @@
+## Interface: 120107
+## Title: Transmog Route Planner
+## Notes: Browse transmog sets, see which pieces you are missing, where they come from, and get a route there (TomTom / FarstriderLib).
+## Author: kosalex90
+## Version: 0.1.0
+## IconTexture: Interface\Icons\INV_Chest_Cloth_17
+## OptionalDeps: TomTom, FarstriderLib, FarstriderLibData
+## SavedVariables: TMRP_DB
+## AddonCompartmentFunc: TMRP_Toggle
+## Category: Collections
+## X-Website: https://github.com/kosalex90/TransmogRoutePlanner
+
+Core.lua
+Sources.lua
+Route.lua
+UI.lua

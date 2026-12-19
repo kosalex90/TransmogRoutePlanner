@@ -1,0 +1,86 @@
+# Transmog Route Planner
+
+**Українська** | [English](#english)
+
+Аддон для World of Warcraft Retail (12.1.7), схожий на Mount Route Planner, тільки для трансмогу.
+Показує сети, яких речей у сеті бракує, звідки кожна річ береться, і веде туди маршрутом.
+
+## Можливості
+
+- Список сетів (своїх класів або всіх) з пошуком, лічильником зібраного і фільтром «сховати зібрані».
+- Модель персонажа в сеті; Ctrl-клік по речі приміряє її, Shift-клік вставляє лінк у чат.
+- Клік по речі показує всі способи її отримати, зокрема інші речі з тим самим виглядом (будь-яка з них зараховує слот):
+  - **дроп із данжа чи рейду**: інстанс, бос і складності, кнопка *Route* веде до входу;
+  - **вендор**: NPC і зона, маршрут до вендора;
+  - **квест**: квест, квестодавець і зона, маршрут до NPC.
+- Маршрут через [FarstriderLib](https://www.curseforge.com/wow/addons/farstriderlib) (портали, польоти, камінь повернення) з кроками у віконці, точки ставить у [TomTom](https://www.curseforge.com/wow/addons/tomtom). Без них ставить звичайну мітку Blizzard на мапі.
+- Кнопка *Collections* відкриває стандартну колекцію образів.
+- Посилання на Wowhead для кожної речі.
+
+## Звідки дані
+
+Власної бази речей немає. Сети, речі, джерела, дроп з босів і входи в підземелля беруться з API Blizzard
+(`C_TransmogSets`, `C_TransmogCollection`, Encounter Journal).
+
+Blizzard не дає координат вендорів і квестодавців, тому аддон **запам'ятовує їх сам**: досить один раз
+відкрити вікно вендора або квест з нагородою-трансмогом. Ці дані спільні для всього акаунта (`TMRP_DB`).
+
+## Команди
+
+- `/tmrp` відкриває вікно (також є кнопка в меню аддонів біля мінікарти).
+- `/tmrp item <Shift-клік по речі>` показує, де взяти будь-яку річ.
+- `/tmrp stop` зупиняє маршрут.
+
+## Встановлення
+
+Скопіюй папку `TransmogRoutePlanner` в `World of Warcraft\_retail_\Interface\AddOns\`.
+Бажано також встановити TomTom і FarstriderLib + FarstriderLib Data.
+
+## Обмеження версії 0.1
+
+- Вендори й квести без вивченої локації показуються без маршруту (є посилання на Wowhead).
+- Для ланцюжків квестів початок ланцюжка не визначається.
+- Інтерфейс англійською: стандартні шрифти enUS-клієнта не мають кирилиці.
+
+---
+
+## English
+
+A World of Warcraft Retail (12.1.7) addon in the spirit of Mount Route Planner, but for transmog.
+It lists transmog sets, shows which pieces you are missing and where each one comes from, and routes you there.
+
+### Features
+
+- Set browser (your class or all classes) with search, collected counter and a "hide completed" filter.
+- Character model wearing the set; Ctrl-click a piece to try it on, Shift-click to link it.
+- Click a piece to see every way to get it, including other items that share the appearance:
+  - **dungeon/raid drop**: instance, boss and difficulties; *Route* leads to the entrance;
+  - **vendor**: NPC and zone, routed to the vendor;
+  - **quest**: quest, quest giver and zone, routed to the NPC.
+- Routes use [FarstriderLib](https://www.curseforge.com/wow/addons/farstriderlib) (portals, flights, hearthstone) with step-by-step guidance and [TomTom](https://www.curseforge.com/wow/addons/tomtom) waypoints. Without them a Blizzard map pin is placed.
+- *Collections* button opens the default appearance collection.
+- Wowhead link for every item.
+
+### Data
+
+There is no bundled item database. Sets, items, sources, boss drops and dungeon entrances come from the
+Blizzard API (`C_TransmogSets`, `C_TransmogCollection`, Encounter Journal).
+
+Blizzard exposes no vendor or quest giver coordinates, so the addon **learns them**: open a vendor window or a
+quest with a transmog reward once and the location is stored account-wide (`TMRP_DB`).
+
+### Commands
+
+- `/tmrp` toggles the window (also in the addon compartment menu).
+- `/tmrp item <shift-click item>` shows where to get any item.
+- `/tmrp stop` stops the current route.
+
+### Limitations in 0.1
+
+- Vendors and quests that were never visited have no route yet (a Wowhead link is shown).
+- Quest chain start zones are not resolved.
+- English UI only.
+
+## License
+
+MIT
