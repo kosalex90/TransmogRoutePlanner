@@ -5,17 +5,22 @@
 Аддон для World of Warcraft Retail (12.1.7), схожий на Mount Route Planner, тільки для трансмогу.
 Показує сети, яких речей у сеті бракує, звідки кожна річ береться, і веде туди маршрутом.
 
-## Потрібні аддони
+## Необов'язкові аддони
 
-Для повної та коректної роботи встанови ці аддони окремо (в комплект вони не входять):
+Аддон працює сам. Ці аддони його доповнюють, встановлюються окремо (в комплект не входять):
 
 | Аддон | Що дає | Без нього |
 |---|---|---|
-| [TomTom](https://www.curseforge.com/wow/addons/tomtom) | точки маршруту і стрілка до цілі | лише мітка Blizzard на мапі |
-| [FarstriderLib](https://www.curseforge.com/wow/addons/farstriderlib) + [FarstriderLib Data](https://www.curseforge.com/wow/addons/farstriderlib-data) | покроковий маршрут через портали й польоти | лише пряма точка на ціль |
-| [AllTheThings](https://www.curseforge.com/wow/addons/all-the-things) | координати вендорів, квестодавців і зон | маршрут лише до тих вендорів і квестодавців, яких ти вже відкривав |
+| [TomTom](https://www.curseforge.com/wow/addons/tomtom) | стрілка TomTom до цілі | мітка Blizzard на мапі та стрілка гри |
+| [FarstriderLib](https://www.curseforge.com/wow/addons/farstriderlib) + [FarstriderLib Data](https://www.curseforge.com/wow/addons/farstriderlib-data) | повний покроковий маршрут через портали й польоти | наступний крок підказує навігація гри, якщо вона його знає |
+| [AllTheThings](https://www.curseforge.com/wow/addons/all-the-things) | найсвіжіші координати вендорів, квестодавців і зон | вбудована копія цих координат, оновлюється разом з аддоном |
 
-Перегляд сетів, речей і джерел, приміряння та маршрут до входу в данж чи рейд працюють і без них.
+## Налаштування
+
+Кнопка *Options* у вікні аддона:
+
+- **Blizzard arrow and map pin**: стандартна мітка на мапі та стрілка гри на екрані разом із TomTom. Типово вимкнено. Без TomTom вони працюють завжди. Стрілку показує сама гра, тому в налаштуваннях гри має бути увімкнена внутрішньоігрова навігація (In Game Navigation).
+- **Bundled AllTheThings locations**: використовувати вбудовані координати з бази AllTheThings. Типово увімкнено.
 
 ## Можливості
 
@@ -29,19 +34,19 @@
   - **дроп із данжа чи рейду**: інстанс, бос і складності, кнопка *Route* веде до входу;
   - **вендор**: NPC і зона, маршрут до вендора;
   - **квест**: квест, квестодавець і зона, маршрут до NPC.
-- Маршрут через [FarstriderLib](https://www.curseforge.com/wow/addons/farstriderlib) (портали, польоти, камінь повернення) з кроками у віконці, точки ставить у [TomTom](https://www.curseforge.com/wow/addons/tomtom). Без них ставить звичайну мітку Blizzard на мапі.
+- Маршрут із поточним кроком у віконці: стрілка [TomTom](https://www.curseforge.com/wow/addons/tomtom) або стандартні мітка й стрілка Blizzard, чи все разом. З [FarstriderLib](https://www.curseforge.com/wow/addons/farstriderlib) маршрут покроковий (портали, польоти, камінь повернення).
 - Кнопка *Collections* відкриває стандартну колекцію образів.
 - Посилання на Wowhead для кожної речі.
 
 ## Звідки дані
 
-Власної бази речей немає. Сети, речі, джерела, дроп з босів і входи в підземелля беруться з API Blizzard
+Сети, речі, джерела, дроп з босів і входи в підземелля беруться з API Blizzard
 (`C_TransmogSets`, `C_TransmogCollection`, Encounter Journal).
 
 Blizzard не дає координат вендорів і квестодавців, тому аддон **запам'ятовує їх сам**: досить один раз
 відкрити вікно вендора або квест з нагородою-трансмогом. Ці дані спільні для всього акаунта (`TMRP_DB`).
 
-Якщо встановлено [AllTheThings](https://www.curseforge.com/wow/addons/all-the-things), координати вендорів, квестодавців і зон, яких аддон ще не вивчив, беруться з його бази.
+Місця, яких аддон ще не вивчив, беруться з бази [AllTheThings](https://www.curseforge.com/wow/addons/all-the-things): з установленого аддона, а якщо його немає, то з вбудованої копії (`Data/AllTheThings.lua`, лише координати джерел).
 
 Для речей рейдових сетів, які падають з токенів, Blizzard не дає даних про дроп. Тоді рейд береться з самого сету, і маршрут веде до його входу.
 
@@ -55,11 +60,11 @@ Blizzard не дає координат вендорів і квестодавц
 ## Встановлення
 
 Скопіюй папку `TransmogRoutePlanner` в `World of Warcraft\_retail_\Interface\AddOns\`.
-Також встанови аддони з розділу «Потрібні аддони».
+Інші аддони не обов'язкові, див. «Необов'язкові аддони».
 
 ## Обмеження версії 0.1
 
-- Вендори й квести без вивченої локації (і без AllTheThings) показуються без маршруту (є посилання на Wowhead).
+- Вендори й квести без вивченої локації (і яких немає в базі AllTheThings) показуються без маршруту (є посилання на Wowhead).
 - Для ланцюжків квестів початок ланцюжка не визначається.
 - Інтерфейс англійською: стандартні шрифти enUS-клієнта не мають кирилиці.
 
@@ -70,17 +75,22 @@ Blizzard не дає координат вендорів і квестодавц
 A World of Warcraft Retail (12.1.7) addon in the spirit of Mount Route Planner, but for transmog.
 It lists transmog sets, shows which pieces you are missing and where each one comes from, and routes you there.
 
-### Required addons
+### Optional addons
 
-For full and correct operation, install these addons separately (they are not bundled):
+The addon works on its own. These addons extend it and are installed separately (they are not bundled):
 
 | Addon | What it provides | Without it |
 |---|---|---|
-| [TomTom](https://www.curseforge.com/wow/addons/tomtom) | route waypoints and an arrow to the target | only a Blizzard map pin |
-| [FarstriderLib](https://www.curseforge.com/wow/addons/farstriderlib) + [FarstriderLib Data](https://www.curseforge.com/wow/addons/farstriderlib-data) | step-by-step travel through portals and flights | only a direct waypoint to the target |
-| [AllTheThings](https://www.curseforge.com/wow/addons/all-the-things) | vendor, quest giver and zone coordinates | routes only to vendors and quest givers you have already opened |
+| [TomTom](https://www.curseforge.com/wow/addons/tomtom) | the TomTom arrow to the target | the Blizzard map pin and the game's own arrow |
+| [FarstriderLib](https://www.curseforge.com/wow/addons/farstriderlib) + [FarstriderLib Data](https://www.curseforge.com/wow/addons/farstriderlib-data) | full step-by-step travel through portals and flights | the game's navigation names the next step when it knows one |
+| [AllTheThings](https://www.curseforge.com/wow/addons/all-the-things) | the latest vendor, quest giver and zone coordinates | a bundled copy of these coordinates, updated with this addon |
 
-Browsing sets, items and sources, previews and routes to dungeon and raid entrances work without them.
+### Options
+
+The *Options* button in the addon window:
+
+- **Blizzard arrow and map pin**: the game's own map pin and on-screen arrow, next to TomTom. Off by default. Without TomTom they are always used. The game draws the arrow, so In Game Navigation has to be on in the game settings.
+- **Bundled AllTheThings locations**: use the bundled coordinates from the AllTheThings database. On by default.
 
 ### Features
 
@@ -94,19 +104,19 @@ Browsing sets, items and sources, previews and routes to dungeon and raid entran
   - **dungeon/raid drop**: instance, boss and difficulties; *Route* leads to the entrance;
   - **vendor**: NPC and zone, routed to the vendor;
   - **quest**: quest, quest giver and zone, routed to the NPC.
-- Routes use [FarstriderLib](https://www.curseforge.com/wow/addons/farstriderlib) (portals, flights, hearthstone) with step-by-step guidance and [TomTom](https://www.curseforge.com/wow/addons/tomtom) waypoints. Without them a Blizzard map pin is placed.
+- Routes with the current step in a small window: the [TomTom](https://www.curseforge.com/wow/addons/tomtom) arrow, the Blizzard map pin and arrow, or both. With [FarstriderLib](https://www.curseforge.com/wow/addons/farstriderlib) the route is step by step (portals, flights, hearthstone).
 - *Collections* button opens the default appearance collection.
 - Wowhead link for every item.
 
 ### Data
 
-There is no bundled item database. Sets, items, sources, boss drops and dungeon entrances come from the
+Sets, items, sources, boss drops and dungeon entrances come from the
 Blizzard API (`C_TransmogSets`, `C_TransmogCollection`, Encounter Journal).
 
 Blizzard exposes no vendor or quest giver coordinates, so the addon **learns them**: open a vendor window or a
 quest with a transmog reward once and the location is stored account-wide (`TMRP_DB`).
 
-With [AllTheThings](https://www.curseforge.com/wow/addons/all-the-things) installed, vendor, quest giver and zone coordinates the addon has not learned yet come from its database.
+Places the addon has not learned yet come from the [AllTheThings](https://www.curseforge.com/wow/addons/all-the-things) database: from the installed addon, or else from the bundled copy (`Data/AllTheThings.lua`, source coordinates only).
 
 Raid tier pieces that come from tokens have no Blizzard drop data; the raid is then taken from the set itself and the route leads to its entrance.
 
@@ -123,6 +133,13 @@ Raid tier pieces that come from tokens have no Blizzard drop data; the raid is t
 - Quest chain start zones are not resolved.
 - English UI only.
 
-## License
+## Development
 
-MIT
+- `python tools/test_addon.py` checks routing, options and data in a stubbed Lua 5.1 (needs `pip install lupa`).
+- `python tools/build_att_data.py <commit>` rebuilds `Data/AllTheThings.lua` from an AllTheThings commit.
+
+## License and credits
+
+MIT, see [LICENSE](LICENSE).
+
+The bundled locations come from [AllTheThings](https://github.com/ATTWoWAddon/AllTheThings), Copyright (c) 2026 AllTheThings WoW Addon, MIT License ([text](Data/AllTheThings-LICENSE.txt)). Thanks to the AllTheThings team and contributors for collecting them.

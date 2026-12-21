@@ -91,6 +91,7 @@ events:SetScript("OnEvent", function(_, event, arg1)
         TMRP_DB = TMRP_DB or {}
         TMRP_DB.vendors = TMRP_DB.vendors or {}
         TMRP_DB.quests = TMRP_DB.quests or {}
+        if TMRP_DB.bundledData == nil then TMRP_DB.bundledData = true end
         -- 0.2 kept armor type and weapon category in one "typeFilter" value.
         if TMRP_DB.typeFilter then
             TMRP_DB.armor = TMRP_DB.armor or tonumber(TMRP_DB.typeFilter:match("^armor(%d)$"))

@@ -217,7 +217,7 @@ local function UnknownHint(sourceType)
     return ""
 end
 
--- AllTheThings (optional): its database places items under the vendor, quest giver
+-- AllTheThings, installed as an addon: its database places items under the vendor, quest giver
 -- or zone they come from. The first ancestor with coordinates is where to go.
 -- ATT coords: { [mapID] = { { x, y }, ... } } with x/y in 0..100.
 local MAX_ATT_DEPTH = 20
@@ -248,7 +248,7 @@ local function FindATTTarget(groups)
     end
 end
 
-function S.ATTTarget(sourceID, itemID)
+local function InstalledATTTarget(sourceID, itemID)
     local att = _G.AllTheThings
     if not (att and att.SearchForField) then return nil end
     for _, search in ipairs({ { "sourceID", sourceID }, { "itemID", itemID } }) do
@@ -259,6 +259,44 @@ function S.ATTTarget(sourceID, itemID)
         end)
         if ok and target then return target end
     end
+end
+
+-- The copy of AllTheThings' locations in Data/AllTheThings.lua ("bundledData" option).
+local FACTION_CODES = { Horde = "1", Alliance = "2" }
+local bundledPlaces -- sourceID -> { "mapID:x:y:faction", ... }
+
+local function BuildBundledIndex()
+    bundledPlaces = {}
+    for _, line in ipairs(ns.ATT_PLACES) do
+        local place, sources = line:match("^(.*):([%d,]+)$")
+        for id in sources:gmatch("%d+") do
+            id = tonumber(id)
+            local list = bundledPlaces[id]
+            if list then list[#list + 1] = place else bundledPlaces[id] = { place } end
+        end
+    end
+end
+
+-- Prefers a place for the player's faction or both; else shows the other faction's.
+local function BundledTarget(sourceID)
+    if not TMRP_DB.bundledData then return nil end
+    if not bundledPlaces then BuildBundledIndex() end
+    local mine = FACTION_CODES[UnitFactionGroup("player")]
+    local target
+    for _, place in ipairs(bundledPlaces[sourceID] or {}) do
+        local mapID, x, y, faction = strsplit(":", place)
+        local usable = faction == "0" or faction == mine
+        if usable or not target then
+            target = { mapID = tonumber(mapID), x = tonumber(x) / 100, y = tonumber(y) / 100 }
+            if usable then break end
+        end
+    end
+    return target
+end
+
+-- The installed addon goes first: it is updated more often than the bundled copy.
+function S.ATTTarget(sourceID, itemID)
+    return InstalledATTTarget(sourceID, itemID) or BundledTarget(sourceID)
 end
 
 -- Every way to get this appearance: the source itself first, then other items

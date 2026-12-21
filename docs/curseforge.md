@@ -24,21 +24,23 @@ MIT License
 
 ## Relations (all optional)
 
-- TomTom (`tomtom`): waypoints and arrow
+- TomTom (`tomtom`): its arrow to the target
 - FarstriderLib (`farstriderlib`) + FarstriderLib Data (`farstriderlib-data`): step-by-step travel routes through portals and flights
-- All The Things (`all-the-things`): vendor and quest giver coordinates the addon has not learned yet
+- All The Things (`all-the-things`): newer vendor and quest giver coordinates than the bundled copy
 
 ## Description
 
 **Transmog Route Planner** does for transmog what route planners do for mounts: pick an appearance you like, see which pieces you are missing, click one and get a route to where it comes from.
 
-**Required addons**
-For full and correct operation, install these addons too (they are not bundled):
-- [TomTom](https://www.curseforge.com/wow/addons/tomtom): route waypoints and an arrow to the target. Without it you only get a Blizzard map pin.
-- [FarstriderLib](https://www.curseforge.com/wow/addons/farstriderlib) and [FarstriderLib Data](https://www.curseforge.com/wow/addons/farstriderlib-data): step-by-step travel through portals and flights. Without them you only get a direct waypoint.
-- [All The Things](https://www.curseforge.com/wow/addons/all-the-things): vendor, quest giver and zone coordinates. Without it, routes lead only to vendors and quest givers you have already opened.
+**Optional addons**
+The addon works on its own. These addons extend it (they are not bundled):
+- [TomTom](https://www.curseforge.com/wow/addons/tomtom): the TomTom arrow to the target. Without it you get the Blizzard map pin and the game's own arrow.
+- [FarstriderLib](https://www.curseforge.com/wow/addons/farstriderlib) and [FarstriderLib Data](https://www.curseforge.com/wow/addons/farstriderlib-data): full step-by-step travel through portals and flights. Without them the game's navigation names the next step when it knows one.
+- [All The Things](https://www.curseforge.com/wow/addons/all-the-things): the latest vendor, quest giver and zone coordinates. Without it a bundled copy is used.
 
-Browsing, previews and routes to dungeon and raid entrances work without them.
+**Options**
+- *Blizzard arrow and map pin*: show the game's own map pin and on-screen arrow next to TomTom (always used without TomTom).
+- *Bundled AllTheThings locations*: use the coordinates that come with this addon (on by default).
 
 **Browse**
 - All transmog sets with collected counters ("5/9"), or every item of one slot (helms, chests...) or weapon type, just like the default collection.
@@ -54,16 +56,19 @@ Click a piece to see every way to get that appearance, including other items wit
 - A Wowhead link for anything else.
 
 **Route**
-The *Route* button sends you there: to the dungeon or raid entrance, the vendor or the quest giver. With FarstriderLib you get step-by-step travel through portals and flights; waypoints go to TomTom, or to the Blizzard map pin without it.
+The *Route* button sends you there: to the dungeon or raid entrance, the vendor or the quest giver. Follow the TomTom arrow, the Blizzard map pin and arrow, or both. With FarstriderLib you get step-by-step travel through portals and flights.
 
 **Data**
-No bundled item database: sets, sources, boss drops and entrances come from the Blizzard API. Blizzard has no NPC coordinates, so the addon remembers every vendor and quest giver you open (account-wide), and uses All The Things' database when it is installed.
+Sets, sources, boss drops and entrances come from the Blizzard API. Blizzard has no NPC coordinates, so the addon remembers every vendor and quest giver you open (account-wide). Other places come from the All The Things database: the installed addon, or else the bundled copy of its coordinates.
 
 **Commands**
 - `/tmrp` open / close (also the minimap button and the addon compartment)
 - `/tmrp item <shift-click item>` where to get any item
 - `/tmrp stop` stop the route
 - `/tmrp minimap` show / hide the minimap button
+
+**Credits**
+Bundled locations: [AllTheThings](https://github.com/ATTWoWAddon/AllTheThings), Copyright (c) 2026 AllTheThings WoW Addon, MIT License. Thanks to its team and contributors.
 
 Source and issues: https://github.com/kosalex90/TransmogRoutePlanner
 

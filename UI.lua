@@ -80,6 +80,31 @@ collections:SetScript("OnClick", function()
     if not pcall(ToggleCollectionsJournal, 5) then ToggleCollectionsJournal() end
 end)
 
+local options = CreateFrame("DropdownButton", nil, f, "WowStyle1DropdownTemplate")
+options:SetWidth(110)
+options:SetPoint("RIGHT", collections, "LEFT", -6, 0)
+options:OverrideText(OPTIONS or "Options")
+options:SetupMenu(function(_, root)
+    local function Option(text, tooltip, key, onChange)
+        local checkbox = root:CreateCheckbox(text,
+            function() return TMRP_DB ~= nil and TMRP_DB[key] == true end,
+            function()
+                TMRP_DB[key] = not TMRP_DB[key]
+                onChange()
+            end)
+        checkbox:SetTooltip(function(tip)
+            GameTooltip_SetTitle(tip, text)
+            GameTooltip_AddNormalLine(tip, tooltip)
+        end)
+    end
+    Option("Blizzard arrow and map pin",
+        "Show routes with the game's own map pin and on-screen arrow, next to TomTom if it is installed. Without TomTom they are always used.",
+        "blizzardNav", function() ns.Route:Refresh() end)
+    Option("Bundled AllTheThings locations",
+        "Use the vendor, quest giver and zone locations that come with this addon, so AllTheThings does not have to be installed.",
+        "bundledData", function() UI:UpdateOptions() end)
+end)
+
 -- Left: set list -------------------------------------------------------------
 
 local left = CreateFrame("Frame", nil, f, "BackdropTemplate")
