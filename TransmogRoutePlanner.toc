@@ -1,6 +1,6 @@
 ## Interface: 120107
 ## Title: Transmog Route Planner
-## Notes: Browse transmog sets, see which pieces you are missing, where they come from, and get a route there (TomTom / FarstriderLib).
+## Notes: Browse transmog sets, see which pieces you are missing, where they come from, and get a route there.
 ## Author: kosalex90
 ## Version: 0.7.0
 ## IconTexture: Interface\Icons\INV_Chest_Cloth_17

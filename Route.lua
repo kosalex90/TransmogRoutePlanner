@@ -1,6 +1,7 @@
--- Route: travel path to a target. FarstriderLib (if installed) gives a step-by-step
--- path through portals/flights; each step is shown as a TomTom waypoint, or as the
--- Blizzard map pin when TomTom is missing.
+-- Route: travel path to a target. No other addon is needed: the target gets the
+-- Blizzard map pin, and the game's own navigation names the next step on the way.
+-- Optional: FarstriderLib replaces that path with its own step list, and TomTom
+-- shows an arrow to the current step.
 local _, ns = ...
 
 local R = {}
@@ -10,6 +11,7 @@ local ARRIVE_DISTANCE = 15
 
 local tomtomUID, userWaypoint
 local target, trail, step
+local arrowKey -- "map:x:y" the TomTom arrow points at
 
 local tracker = CreateFrame("Frame", "TMRP_RouteTracker", UIParent, "BackdropTemplate")
 tracker:SetSize(380, 54)
@@ -50,11 +52,15 @@ skipButton:SetPoint("RIGHT", stopButton, "LEFT", -4, 0)
 skipButton:SetText("Skip")
 skipButton:SetScript("OnClick", function() R:Skip() end)
 
-local function ClearWaypoint()
+local function ClearArrow()
     if tomtomUID and TomTom and TomTom.RemoveWaypoint then
         TomTom:RemoveWaypoint(tomtomUID)
     end
-    tomtomUID = nil
+    tomtomUID, arrowKey = nil, nil
+end
+
+local function ClearWaypoint()
+    ClearArrow()
     if userWaypoint then
         C_Map.ClearUserWaypoint()
         C_SuperTrack.SetSuperTrackedUserWaypoint(false)
@@ -78,30 +84,55 @@ local function PinnableLocation(mapID, x, y)
     end
 end
 
-local function SetWaypoint(mapID, x, y, title)
-    ClearWaypoint()
-    if TomTom and TomTom.AddWaypoint then
-        tomtomUID = TomTom:AddWaypoint(mapID, x, y, {
-            title = title, source = ns.name,
-            persistent = false, minimap = true, world = true, silent = true,
-        })
-        if tomtomUID then return end
-    end
+-- TomTom arrow; returns false when TomTom is not there to show it.
+local function SetArrow(mapID, x, y, title)
+    if not (TomTom and TomTom.AddWaypoint) then return false end
+    local key = string.format("%d:%.4f:%.4f", mapID, x, y)
+    if tomtomUID and key == arrowKey then return true end
+    ClearArrow()
+    tomtomUID = TomTom:AddWaypoint(mapID, x, y, {
+        title = title, source = ns.name,
+        persistent = false, minimap = true, world = true, silent = true,
+    })
+    arrowKey = tomtomUID and key
+    return tomtomUID ~= nil
+end
+
+local function SetPin(mapID, x, y)
     local pinMap, pinX, pinY = PinnableLocation(mapID, x, y)
     if pinMap then
         C_Map.SetUserWaypoint(UiMapPoint.CreateFromCoordinates(pinMap, pinX, pinY))
         C_SuperTrack.SetSuperTrackedUserWaypoint(true)
         userWaypoint = true
-    else
-        ns.Print("Cannot place a waypoint on map %d", mapID)
     end
+    return pinMap ~= nil
 end
-
 local function NodeLocation(node)
     local loc = node.loc
     if loc.isUI then return loc.mapId, loc.pos.x, loc.pos.y end
     local mapID, pos = C_Map.GetMapPosFromWorldPos(loc.mapId, CreateVector2D(loc.pos.x, loc.pos.y))
     if pos then return mapID, pos.x, pos.y end
+end
+
+-- The next step of the game's own path to the pin (a portal, a boat...), when the
+-- target is not directly reachable from the player's map.
+local function GameStep()
+    local mapID = userWaypoint and C_Map.GetBestMapForUnit("player")
+    if not mapID then return nil end
+    local x, y, text = C_Navigation.GetNextWaypointForMap(mapID)
+    if x and y and text and text ~= "" then return mapID, x, y, text end
+end
+
+local function ShowGameStep()
+    local mapID, x, y, text = GameStep()
+    tracker.title:SetText(target.title)
+    if mapID then
+        tracker.text:SetText(text)
+        SetArrow(mapID, x, y, text)
+    else
+        tracker.text:SetText(string.format("%s (%.1f, %.1f)", ns.Sources.ZoneName(target.mapID), target.x * 100, target.y * 100))
+        SetArrow(target.mapID, target.x, target.y, target.title)
+    end
 end
 
 local function ShowStep()
@@ -112,11 +143,17 @@ local function ShowStep()
         if IsInInstance() then text = "Leave your current instance" end
         tracker.title:SetText(string.format("%s  |cff999999(step %d/%d)|r", target.title, step, #trail))
         tracker.text:SetText(text)
-        if mapID then SetWaypoint(mapID, x, y, text) end
+        if mapID then
+            ClearWaypoint()
+            if not SetArrow(mapID, x, y, text) then SetPin(mapID, x, y) end
+        end
     else
-        tracker.title:SetText(target.title)
-        tracker.text:SetText(string.format("%s (%.1f, %.1f)", ns.Sources.ZoneName(target.mapID), target.x * 100, target.y * 100))
-        SetWaypoint(target.mapID, target.x, target.y, target.title)
+        ClearWaypoint()
+        local pinned = SetPin(target.mapID, target.x, target.y)
+        ShowGameStep()
+        if not pinned and not tomtomUID then
+            ns.Print("Cannot place a waypoint on map %d", target.mapID)
+        end
     end
     tracker:Show()
 end
@@ -154,7 +191,11 @@ end
 
 local ticker
 local zoneEvents = CreateFrame("Frame")
-zoneEvents:SetScript("OnEvent", function()
+zoneEvents:SetScript("OnEvent", function(_, event)
+    if event == "SUPER_TRACKING_PATH_UPDATED" then
+        if target and userWaypoint and not (trail and step < #trail) then ShowGameStep() end
+        return
+    end
     C_Timer.After(1, function()
         if target then ComputeTrail() end
     end)
@@ -167,9 +208,7 @@ function R:Start(newTarget)
     if not ticker then ticker = C_Timer.NewTicker(1, Tick) end
     zoneEvents:RegisterEvent("ZONE_CHANGED_NEW_AREA")
     zoneEvents:RegisterEvent("PLAYER_ENTERING_WORLD")
-    if not trail and not (FarstriderLib_API and FarstriderLib_API.FindTrailTo) then
-        ns.Print("FarstriderLib not found: showing a direct waypoint only.")
-    end
+    zoneEvents:RegisterEvent("SUPER_TRACKING_PATH_UPDATED")
 end
 
 function R:Skip()

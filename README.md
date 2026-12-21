@@ -17,7 +17,7 @@
   - **дроп із данжа чи рейду**: інстанс, бос і складності, кнопка *Route* веде до входу;
   - **вендор**: NPC і зона, маршрут до вендора;
   - **квест**: квест, квестодавець і зона, маршрут до NPC.
-- Маршрут через [FarstriderLib](https://www.curseforge.com/wow/addons/farstriderlib) (портали, польоти, камінь повернення) з кроками у віконці, точки ставить у [TomTom](https://www.curseforge.com/wow/addons/tomtom). Без них ставить звичайну мітку Blizzard на мапі.
+- Маршрут працює без інших аддонів: мітка Blizzard на мапі та навігація самої гри, наступний крок показується у віконці. Необов'язково: [TomTom](https://www.curseforge.com/wow/addons/tomtom) додає стрілку, [FarstriderLib](https://www.curseforge.com/wow/addons/farstriderlib) - покроковий маршрут (портали, польоти, камінь повернення).
 - Кнопка *Collections* відкриває стандартну колекцію образів.
 - Посилання на Wowhead для кожної речі.
 
@@ -43,7 +43,7 @@ Blizzard не дає координат вендорів і квестодавц
 ## Встановлення
 
 Скопіюй папку `TransmogRoutePlanner` в `World of Warcraft\_retail_\Interface\AddOns\`.
-Бажано також встановити TomTom і FarstriderLib + FarstriderLib Data.
+Інші аддони не обов'язкові. За бажанням: TomTom, FarstriderLib + FarstriderLib Data, AllTheThings.
 
 ## Обмеження версії 0.1
 
@@ -70,7 +70,7 @@ It lists transmog sets, shows which pieces you are missing and where each one co
   - **dungeon/raid drop**: instance, boss and difficulties; *Route* leads to the entrance;
   - **vendor**: NPC and zone, routed to the vendor;
   - **quest**: quest, quest giver and zone, routed to the NPC.
-- Routes use [FarstriderLib](https://www.curseforge.com/wow/addons/farstriderlib) (portals, flights, hearthstone) with step-by-step guidance and [TomTom](https://www.curseforge.com/wow/addons/tomtom) waypoints. Without them a Blizzard map pin is placed.
+- Routes work without other addons: a Blizzard map pin plus the game's own navigation, with the next step shown in a small window. Optional: [TomTom](https://www.curseforge.com/wow/addons/tomtom) adds an arrow, [FarstriderLib](https://www.curseforge.com/wow/addons/farstriderlib) adds step-by-step travel (portals, flights, hearthstone).
 - *Collections* button opens the default appearance collection.
 - Wowhead link for every item.
 
