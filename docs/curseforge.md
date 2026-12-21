@@ -46,7 +46,7 @@ Click a piece to see every way to get that appearance, including other items wit
 - A Wowhead link for anything else.
 
 **Route**
-The *Route* button sends you there: to the dungeon or raid entrance, the vendor or the quest giver. No other addon is needed: it uses the Blizzard map pin and the game's own navigation. Optionally, TomTom adds an arrow and FarstriderLib adds step-by-step travel through portals and flights.
+The *Route* button sends you there: to the dungeon or raid entrance, the vendor or the quest giver. With FarstriderLib you get step-by-step travel through portals and flights; waypoints go to TomTom, or to the Blizzard map pin without it.
 
 **Data**
 No bundled item database: sets, sources, boss drops and entrances come from the Blizzard API. Blizzard has no NPC coordinates, so the addon remembers every vendor and quest giver you open (account-wide), and uses All The Things' database when it is installed.
