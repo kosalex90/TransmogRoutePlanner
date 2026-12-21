@@ -5,6 +5,18 @@
 Аддон для World of Warcraft Retail (12.1.7), схожий на Mount Route Planner, тільки для трансмогу.
 Показує сети, яких речей у сеті бракує, звідки кожна річ береться, і веде туди маршрутом.
 
+## Потрібні аддони
+
+Для повної та коректної роботи встанови ці аддони окремо (в комплект вони не входять):
+
+| Аддон | Що дає | Без нього |
+|---|---|---|
+| [TomTom](https://www.curseforge.com/wow/addons/tomtom) | точки маршруту і стрілка до цілі | лише мітка Blizzard на мапі |
+| [FarstriderLib](https://www.curseforge.com/wow/addons/farstriderlib) + [FarstriderLib Data](https://www.curseforge.com/wow/addons/farstriderlib-data) | покроковий маршрут через портали й польоти | лише пряма точка на ціль |
+| [AllTheThings](https://www.curseforge.com/wow/addons/all-the-things) | координати вендорів, квестодавців і зон | маршрут лише до тих вендорів і квестодавців, яких ти вже відкривав |
+
+Перегляд сетів, речей і джерел, приміряння та маршрут до входу в данж чи рейд працюють і без них.
+
 ## Можливості
 
 - Список сетів (своїх класів або всіх) з пошуком, лічильником зібраного і фільтром «сховати зібрані».
@@ -43,7 +55,7 @@ Blizzard не дає координат вендорів і квестодавц
 ## Встановлення
 
 Скопіюй папку `TransmogRoutePlanner` в `World of Warcraft\_retail_\Interface\AddOns\`.
-Бажано також встановити TomTom і FarstriderLib + FarstriderLib Data.
+Також встанови аддони з розділу «Потрібні аддони».
 
 ## Обмеження версії 0.1
 
@@ -57,6 +69,18 @@ Blizzard не дає координат вендорів і квестодавц
 
 A World of Warcraft Retail (12.1.7) addon in the spirit of Mount Route Planner, but for transmog.
 It lists transmog sets, shows which pieces you are missing and where each one comes from, and routes you there.
+
+### Required addons
+
+For full and correct operation, install these addons separately (they are not bundled):
+
+| Addon | What it provides | Without it |
+|---|---|---|
+| [TomTom](https://www.curseforge.com/wow/addons/tomtom) | route waypoints and an arrow to the target | only a Blizzard map pin |
+| [FarstriderLib](https://www.curseforge.com/wow/addons/farstriderlib) + [FarstriderLib Data](https://www.curseforge.com/wow/addons/farstriderlib-data) | step-by-step travel through portals and flights | only a direct waypoint to the target |
+| [AllTheThings](https://www.curseforge.com/wow/addons/all-the-things) | vendor, quest giver and zone coordinates | routes only to vendors and quest givers you have already opened |
+
+Browsing sets, items and sources, previews and routes to dungeon and raid entrances work without them.
 
 ### Features
 

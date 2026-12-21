@@ -32,6 +32,14 @@ MIT License
 
 **Transmog Route Planner** does for transmog what route planners do for mounts: pick an appearance you like, see which pieces you are missing, click one and get a route to where it comes from.
 
+**Required addons**
+For full and correct operation, install these addons too (they are not bundled):
+- [TomTom](https://www.curseforge.com/wow/addons/tomtom): route waypoints and an arrow to the target. Without it you only get a Blizzard map pin.
+- [FarstriderLib](https://www.curseforge.com/wow/addons/farstriderlib) and [FarstriderLib Data](https://www.curseforge.com/wow/addons/farstriderlib-data): step-by-step travel through portals and flights. Without them you only get a direct waypoint.
+- [All The Things](https://www.curseforge.com/wow/addons/all-the-things): vendor, quest giver and zone coordinates. Without it, routes lead only to vendors and quest givers you have already opened.
+
+Browsing, previews and routes to dungeon and raid entrances work without them.
+
 **Browse**
 - All transmog sets with collected counters ("5/9"), or every item of one slot (helms, chests...) or weapon type, just like the default collection.
 - Filters: expansion, armor type (cloth, leather, mail, plate), your class or all classes, hide completed, search.
