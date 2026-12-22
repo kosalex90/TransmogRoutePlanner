@@ -8,6 +8,7 @@ optional-dependencies:
 
 ignore:
   - README.md
+  - CLAUDE.md
   - docs
   - tools
   - dist
