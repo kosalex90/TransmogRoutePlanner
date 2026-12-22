@@ -5,6 +5,8 @@ commit 0f35cf3 (2026-02-16). Its license text is copied next to the data.
 
 Usage:  pip install lupa
         python tools/build_att_data.py <commit sha>
+        python tools/build_att_data.py --local <path to an installed AllTheThings>
+        python tools/build_att_data.py --local <path> --merge-existing
 
 The database files are Lua code, so they run in a Lua 5.1 state without os, io,
 package, debug or access to Python.
@@ -132,15 +134,8 @@ def raw(commit, path):
     return fetch(f"https://raw.githubusercontent.com/{REPO}/{commit}/{urllib.parse.quote(path)}")
 
 
-def collect(commit):
-    """sourceID -> set of (depth, mapID, x, y, faction)."""
-    tree = json.loads(fetch(f"https://api.github.com/repos/{REPO}/git/trees/{commit}?recursive=1"))
-    if tree.get("truncated"):
-        sys.exit("GitHub returned a truncated file list")
-    files = [e["path"] for e in tree["tree"] if e["path"].startswith(DB_DIR) and e["path"].endswith(".lua")]
-    if not files:
-        sys.exit(f"No files in {DB_DIR}: the AllTheThings layout has changed")
-
+def collect_database(documents):
+    """documents: iterable of (name, Lua source text); returns the location index."""
     found = collections.defaultdict(set)
 
     def emit(source_id, depth, map_id, x, y, faction):
@@ -148,13 +143,67 @@ def collect(commit):
 
     lua = lua51.LuaRuntime(register_eval=False, register_builtins=False, encoding="latin-1")
     load = lua.execute(LUA_LOADER)
-    for path in files:
-        if pathlib.PurePosixPath(path).stem in SKIPPED:
-            continue
-        error = load(raw(commit, path).decode("latin-1"), path, emit)
+    for path, source in documents:
+        error = load(source, path, emit)
         if error:
             sys.exit(f"{path}: {error}")
     return found
+
+
+def collect(commit):
+    """sourceID -> set of (depth, mapID, x, y, faction), from a GitHub commit."""
+    tree = json.loads(fetch(f"https://api.github.com/repos/{REPO}/git/trees/{commit}?recursive=1"))
+    if tree.get("truncated"):
+        sys.exit("GitHub returned a truncated file list")
+    files = [e["path"] for e in tree["tree"] if e["path"].startswith(DB_DIR) and e["path"].endswith(".lua")]
+    if not files:
+        sys.exit(f"No files in {DB_DIR}: the AllTheThings layout has changed")
+    documents = [
+        (path, raw(commit, path).decode("latin-1"))
+        for path in files
+        if pathlib.PurePosixPath(path).stem not in SKIPPED
+    ]
+    return collect_database(documents)
+
+
+def collect_local(addon_dir):
+    """Like collect(), but reads db/Standard/Categories from an installed addon folder."""
+    root = pathlib.Path(addon_dir).resolve()
+    categories = root / DB_DIR
+    if not (root / "AllTheThings.toc").is_file() or not categories.is_dir():
+        sys.exit(f"{root} is not an installed AllTheThings addon (missing AllTheThings.toc or {DB_DIR})")
+    license_text = (root / "LICENSE").read_text(encoding="utf-8")
+    if not license_text.startswith("MIT License"):
+        sys.exit("This AllTheThings installation is not MIT licensed")
+    toc = (root / "AllTheThings.toc").read_text(encoding="utf-8")
+    version_match = re.search(r"^## Version:\s*(\S+)", toc, re.MULTILINE)
+    version = version_match.group(1) if version_match else "unknown version"
+    files = sorted(categories.glob("*.lua"))
+    documents = [
+        (f"{DB_DIR}{path.name}", path.read_text(encoding="latin-1"))
+        for path in files
+        if path.stem not in SKIPPED
+    ]
+    if not documents:
+        sys.exit(f"No Lua database files in {categories}")
+    return collect_database(documents), version, license_text
+
+
+def load_existing_places():
+    """Return the placements already bundled, so a local snapshot never drops an older location."""
+    path = OUT_DIR / "AllTheThings.lua"
+    if not path.is_file():
+        return {}
+    existing = collections.defaultdict(set)
+    pattern = re.compile(r'^"(\d+):([\d.]+):([\d.]+):([012]):([\d,]+)",$')
+    for line in path.read_text(encoding="utf-8").splitlines():
+        match = pattern.match(line)
+        if not match:
+            continue
+        map_id, x, y, faction, sources = match.groups()
+        key = (int(map_id), float(x), float(y), int(faction))
+        existing[key].update(int(source_id) for source_id in sources.split(","))
+    return existing
 
 
 def choose(candidates):
@@ -171,37 +220,63 @@ def number(value):
     return f"{value:.2f}".rstrip("0").rstrip(".")
 
 
-def main():
-    if len(sys.argv) != 2 or not re.fullmatch(r"[0-9a-f]{40}", sys.argv[1]):
-        sys.exit(__doc__)
-    commit = sys.argv[1]
-    status = json.loads(fetch(f"https://api.github.com/repos/{REPO}/compare/{LICENSED_SINCE}...{commit}"))["status"]
-    license_text = raw(commit, "LICENSE").decode("utf-8")
-    if status not in ("ahead", "identical") or not license_text.startswith("MIT License"):
-        sys.exit("This AllTheThings version is not MIT licensed")
-
-    found = collect(commit)
-    places = collections.defaultdict(list)
+def write_data(found, source_lines, license_text, existing=None):
+    places = collections.defaultdict(set)
     for source_id in sorted(found):
         for map_id, x, y, faction in choose(found[source_id]):
-            places[(map_id, x, y, faction)].append(source_id)
+            places[(map_id, x, y, faction)].add(source_id)
+    kept = 0
+    for key, sources in (existing or {}).items():
+        before = len(places[key])
+        places[key].update(sources)
+        kept += len(places[key]) - before
+    if existing:
+        source_lines.append(
+            f"-- Merged with the previous bundle ({kept} older source placements kept for broader coverage)."
+        )
 
     lines = [
         "-- Generated by tools/build_att_data.py. Do not edit.",
-        f"-- Data from AllTheThings, https://github.com/{REPO}, commit",
-        f"-- {commit}.",
+        *source_lines,
         "-- Copyright (c) 2026 AllTheThings WoW Addon, MIT License: see AllTheThings-LICENSE.txt.",
         "-- \"mapID:x:y:faction:sourceIDs\", faction 0 = both, 1 = Horde, 2 = Alliance.",
         "local _, ns = ...",
         "ns.ATT_PLACES = {",
     ]
     for (map_id, x, y, faction), sources in sorted(places.items()):
-        lines.append(f'"{map_id}:{number(x)}:{number(y)}:{faction}:{",".join(map(str, sources))}",')
+        lines.append(f'"{map_id}:{number(x)}:{number(y)}:{faction}:{",".join(map(str, sorted(sources)))}",')
     lines.append("}")
     OUT_DIR.mkdir(exist_ok=True)
     (OUT_DIR / "AllTheThings.lua").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     (OUT_DIR / "AllTheThings-LICENSE.txt").write_text(license_text, encoding="utf-8", newline="\n")
-    print(f"{len(found)} appearances, {len(places)} places")
+    total_sources = len(set().union(*places.values())) if places else 0
+    print(f"{len(found)} appearances from snapshot, {total_sources} sources and {len(places)} places in bundle")
+
+
+def main():
+    args = sys.argv[1:]
+    existing = None
+    if len(args) in (2, 3) and args[0] == "--local" and (len(args) == 2 or args[2] == "--merge-existing"):
+        found, version, license_text = collect_local(args[1])
+        source_lines = [
+            f"-- Data from the locally installed AllTheThings {version}, {DB_DIR}.",
+        ]
+        if len(args) == 3:
+            existing = load_existing_places()
+    elif len(args) == 1 and re.fullmatch(r"[0-9a-f]{40}", args[0]):
+        commit = args[0]
+        status = json.loads(fetch(f"https://api.github.com/repos/{REPO}/compare/{LICENSED_SINCE}...{commit}"))["status"]
+        license_text = raw(commit, "LICENSE").decode("utf-8")
+        if status not in ("ahead", "identical") or not license_text.startswith("MIT License"):
+            sys.exit("This AllTheThings version is not MIT licensed")
+        found = collect(commit)
+        source_lines = [
+            f"-- Data from AllTheThings, https://github.com/{REPO}, commit",
+            f"-- {commit}.",
+        ]
+    else:
+        sys.exit(__doc__)
+    write_data(found, source_lines, license_text, existing)
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
--- Route: travel path to a target. FarstriderLib (if installed) gives a step-by-step
--- path through portals/flights; each step is shown as a TomTom waypoint. The Blizzard
--- map pin and on-screen arrow are used when TomTom is missing, or next to it when the
--- "blizzardNav" option is on; the game's own navigation then names the next step.
+-- Route: travel path to a target. The FarstriderLib runtime bundled in Libs/ gives a
+-- step-by-step path through portals/flights. Each step is shown by the game's map pin
+-- and arrow, and also as a TomTom waypoint when that optional addon is installed.
+-- Blizzard navigation is always active when TomTom is missing.
 local _, ns = ...
 
 local R = {}
@@ -167,7 +167,7 @@ end
 
 local function ComputeTrail()
     trail, step = nil, 1
-    local api = FarstriderLib_API
+    local api = ns.EmbeddedFarstriderAPI
     if api and api.FindTrailTo then
         local ok, path = pcall(api.FindTrailTo, target.mapID, target.x, target.y, 0)
         if ok and type(path) == "table" and #path > 0 then trail = path end

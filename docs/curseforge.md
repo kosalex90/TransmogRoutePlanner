@@ -16,7 +16,9 @@ Transmogrification, or the closest category CurseForge offers (secondary: Map & 
 
 ## License
 
-MIT License
+Choose **GNU GPLv3** for the project/release. The original TransmogRoutePlanner code remains available
+under MIT (see `LICENSE-MIT.txt`), but this self-contained distribution embeds GPLv3 FarstriderLib and
+FarstriderLibData, so the combined package is conveyed under GPLv3 (full text in `LICENSE`).
 
 ## Game version
 
@@ -25,18 +27,19 @@ MIT License
 ## Relations (all optional)
 
 - TomTom (`tomtom`): its arrow to the target
-- FarstriderLib (`farstriderlib`) + FarstriderLib Data (`farstriderlib-data`): step-by-step travel routes through portals and flights
 - All The Things (`all-the-things`): newer vendor and quest giver coordinates than the bundled copy
+
+FarstriderLib and FarstriderLib Data are embedded; no relation or separate installation is needed.
 
 ## Description
 
 **Transmog Route Planner** does for transmog what route planners do for mounts: pick an appearance you like, see which pieces you are missing, click one and get a route to where it comes from.
 
-**Optional addons**
-The addon works on its own. These addons extend it (they are not bundled):
+**Self-contained, with optional integrations**
+The addon works on its own. FarstriderLib and its Retail Standard navigation data are embedded, and vendor, quest giver and zone coordinates are bundled:
 - [TomTom](https://www.curseforge.com/wow/addons/tomtom): the TomTom arrow to the target. Without it you get the Blizzard map pin and the game's own arrow.
-- [FarstriderLib](https://www.curseforge.com/wow/addons/farstriderlib) and [FarstriderLib Data](https://www.curseforge.com/wow/addons/farstriderlib-data): full step-by-step travel through portals and flights. Without them the game's navigation names the next step when it knows one.
-- [All The Things](https://www.curseforge.com/wow/addons/all-the-things): the latest vendor, quest giver and zone coordinates. Without it a bundled copy is used.
+- [All The Things](https://www.curseforge.com/wow/addons/all-the-things): if installed, its newer coordinates are preferred; otherwise the bundled copy is used.
+- The bundled [FarstriderLib](https://www.curseforge.com/wow/addons/farstriderlib) runtime and [FarstriderLib Data](https://www.curseforge.com/wow/addons/farstriderlib-data) graph provide full step-by-step travel through portals and flights without separate installation.
 
 **Options**
 - *Blizzard arrow and map pin*: show the game's own map pin and on-screen arrow next to TomTom (always used without TomTom).
@@ -56,7 +59,7 @@ Click a piece to see every way to get that appearance, including other items wit
 - A Wowhead link for anything else.
 
 **Route**
-The *Route* button sends you there: to the dungeon or raid entrance, the vendor or the quest giver. Follow the TomTom arrow, the Blizzard map pin and arrow, or both. With FarstriderLib you get step-by-step travel through portals and flights.
+The *Route* button sends you there: to the dungeon or raid entrance, the vendor or the quest giver. Follow the Blizzard map pin and arrow, optionally together with TomTom's arrow. The bundled FarstriderLib gives you step-by-step travel through portals and flights.
 
 **Data**
 Sets, sources, boss drops and entrances come from the Blizzard API. Blizzard has no NPC coordinates, so the addon remembers every vendor and quest giver you open (account-wide). Other places come from the All The Things database: the installed addon, or else the bundled copy of its coordinates.
@@ -70,7 +73,11 @@ Sets, sources, boss drops and entrances come from the Blizzard API. Blizzard has
 **Credits**
 Bundled locations: [AllTheThings](https://github.com/ATTWoWAddon/AllTheThings), Copyright (c) 2026 AllTheThings WoW Addon, MIT License. Thanks to its team and contributors.
 
+Bundled navigation runtime and Retail graph: FarstriderLib and FarstriderLibData, Copyright Savi, Deathwing, GNU GPLv3. Local namespace-isolation changes are documented in `THIRD_PARTY_NOTICES.md`.
+
 Source and issues: https://github.com/kosalex90/TransmogRoutePlanner
+
+Licence texts and complete corresponding source for the bundled components ship with the release archive. The full project source is also published in the tagged source archive.
 
 ## Releasing (automatic upload)
 

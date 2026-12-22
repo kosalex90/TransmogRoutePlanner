@@ -45,8 +45,15 @@ end
 function print(text) log[#log + 1] = "print " .. text end
 function CreateVector2D(x, y) return { x = x, y = y, GetXY = function() return x, y end } end
 UiMapPoint = { CreateFromCoordinates = function(m, x, y) return { m = m, x = x, y = y } end }
+faction = "Alliance"
 function UnitFactionGroup() return faction end
+function GetExpansionLevel() return 12 end
+function GetBindLocation() return "Stormwind City" end
+function UnitRace() return "Human", "Human", 1 end
 function IsInInstance() return false end
+function debugstack() return "Interface\\AddOns\\TransmogRoutePlanner\\Libs\\FarstriderLib\\FarstriderLib~Init.lua:1: test" end
+function GetLocale() return "enUS" end
+WOW_PROJECT_MAINLINE, WOW_PROJECT_ID = 1, 1
 C_Timer = { NewTicker = function() return { Cancel = function() end } end, After = function(_, fn) fn() end }
 C_CVar = { GetCVarBool = function() return cvar end }
 C_Map = {
@@ -73,6 +80,19 @@ local ns = ...
 local function eq(got, want, what)
     if got ~= want then error(string.format("%s: got %s, want %s", what, tostring(got), tostring(want)), 2) end
 end
+assert(type(ns.EmbeddedFarstriderAPI) == "table", "embedded FarstriderLib API")
+assert(type(ns.EmbeddedFarstriderDataAPI) == "table", "embedded FarstriderLibData API")
+eq(ns.EmbeddedFarstriderAPI.VERSION, 10402, "embedded runtime version")
+eq(ns.EmbeddedFarstriderDataAPI.VERSION, 1785024000, "embedded data version")
+assert(type(ns.EmbeddedFarstriderAPI.FindTrailTo) == "function", "embedded FindTrailTo")
+assert(type(ns.EmbeddedFarstriderDataAPI.WAYPOINTS) == "table" and #ns.EmbeddedFarstriderDataAPI.WAYPOINTS > 500, "embedded waypoint graph")
+assert(type(ns.EmbeddedFarstriderDataAPI.CONFIG) == "table", "embedded graph config")
+assert(type(ns.Areas) == "table" and next(ns.Areas) ~= nil, "embedded area data")
+assert(type(ns.AreaL) == "table" and next(ns.AreaL) ~= nil, "embedded localized area names")
+assert(type(ns.WaypointL) == "table" and next(ns.WaypointL) ~= nil, "embedded localized travel steps")
+assert(rawget(_G, "FarstriderLib_API") == nil, "no global runtime API leak")
+assert(rawget(_G, "FarstriderLibData_API") == nil, "no global data API leak")
+assert(rawget(_G, "FarstriderLib") == nil and rawget(_G, "FarstriderLibData") == nil, "no global library table leak")
 local target = { mapID = 10, x = 0.3, y = 0.4, title = "Vendor" }
 local FAR = { FindTrailTo = function() return {
     { loc = { isUI = true, mapId = 5, pos = { x = 0.6, y = 0.7 } }, loca = "Portal" },
@@ -105,7 +125,7 @@ Reset(); TMRP_DB.blizzardNav = true; TomTom = FakeTomTom(); gameStep = true; R:S
 eq(pin, "10:0.300:0.400", "pin on target"); eq(arrow, "84:0.100:0.200", "arrow on game step"); R:Stop()
 
 -- FarstriderLib steps
-Reset(); TomTom = FakeTomTom(); FarstriderLib_API = FAR; R:Start(target)
+Reset(); TomTom = FakeTomTom(); ns.EmbeddedFarstriderAPI = FAR; R:Start(target)
 eq(pin, "5:0.600:0.700", "pin on step"); eq(arrow, "5:0.600:0.700", "arrow on step")
 R:Skip(); eq(pin, "10:0.300:0.400", "pin on last step"); R:Stop()
 TMRP_DB.blizzardNav = false; R:Start(target)

@@ -2,9 +2,9 @@
 ## Title: Transmog Route Planner
 ## Notes: Browse transmog sets, see which pieces you are missing, where they come from, and get a route there.
 ## Author: kosalex90
-## Version: 0.8.0
+## Version: 0.9.0
 ## IconTexture: Interface\Icons\INV_Chest_Cloth_17
-## OptionalDeps: TomTom, FarstriderLib, FarstriderLibData, AllTheThings
+## OptionalDeps: TomTom, AllTheThings
 ## SavedVariables: TMRP_DB
 ## AddonCompartmentFunc: TMRP_Toggle
 ## Category: Collections
@@ -12,6 +12,47 @@
 ## X-Website: https://github.com/kosalex90/TransmogRoutePlanner
 
 Core.lua
+Libs\FarstriderLibData\FarstriderLibData~Init.lua
+Libs\FarstriderLibData\Locale\FarstriderLibData_Locale.enUS.lua
+Libs\FarstriderLibData\Locale\FarstriderLibData_Locale.deDE.lua
+Libs\FarstriderLibData\Locale\FarstriderLibData_Locale.ruRU.lua
+Libs\FarstriderLibData\Locale\FarstriderLibData_Locale.zhCN.lua
+Libs\FarstriderLibData\Locale\FarstriderLibData_Locale.zhTW.lua
+Libs\FarstriderLibData\FarstriderLibData~Config.lua
+Libs\FarstriderLibData\FarstriderLibData~Util.lua
+Libs\FarstriderLibData\Areas\Standard\FarstriderLibData_Areas.lua
+Libs\FarstriderLibData\Areas\Standard\FarstriderLibData_Areas_enUS.lua
+Libs\FarstriderLibData\Areas\Standard\FarstriderLibData_Areas_deDE.lua
+Libs\FarstriderLibData\Areas\Standard\FarstriderLibData_Areas_esES.lua
+Libs\FarstriderLibData\Areas\Standard\FarstriderLibData_Areas_esMX.lua
+Libs\FarstriderLibData\Areas\Standard\FarstriderLibData_Areas_frFR.lua
+Libs\FarstriderLibData\Areas\Standard\FarstriderLibData_Areas_itIT.lua
+Libs\FarstriderLibData\Areas\Standard\FarstriderLibData_Areas_koKR.lua
+Libs\FarstriderLibData\Areas\Standard\FarstriderLibData_Areas_ptBR.lua
+Libs\FarstriderLibData\Areas\Standard\FarstriderLibData_Areas_ruRU.lua
+Libs\FarstriderLibData\Areas\Standard\FarstriderLibData_Areas_zhCN.lua
+Libs\FarstriderLibData\Areas\Standard\FarstriderLibData_Areas_zhTW.lua
+Libs\FarstriderLibData\Waypoints\Standard\FarstriderLibData_Waypoints.lua
+Libs\FarstriderLibData\Waypoints\Standard\FarstriderLibData_Waypoints_enUS.lua
+Libs\FarstriderLibData\Waypoints\Standard\FarstriderLibData_Waypoints_deDE.lua
+Libs\FarstriderLibData\Waypoints\Standard\FarstriderLibData_Waypoints_esES.lua
+Libs\FarstriderLibData\Waypoints\Standard\FarstriderLibData_Waypoints_esMX.lua
+Libs\FarstriderLibData\Waypoints\Standard\FarstriderLibData_Waypoints_frFR.lua
+Libs\FarstriderLibData\Waypoints\Standard\FarstriderLibData_Waypoints_itIT.lua
+Libs\FarstriderLibData\Waypoints\Standard\FarstriderLibData_Waypoints_koKR.lua
+Libs\FarstriderLibData\Waypoints\Standard\FarstriderLibData_Waypoints_ptBR.lua
+Libs\FarstriderLibData\Waypoints\Standard\FarstriderLibData_Waypoints_ruRU.lua
+Libs\FarstriderLibData\Waypoints\Standard\FarstriderLibData_Waypoints_zhCN.lua
+Libs\FarstriderLibData\Waypoints\Standard\FarstriderLibData_Waypoints_zhTW.lua
+Libs\FarstriderLibData\FarstriderLibData~Connections.lua
+Libs\FarstriderLibData\FarstriderLibData~Finalizer.lua
+Libs\FarstriderLib\FarstriderLib~Init.lua
+Libs\FarstriderLib\FarstriderLib~Data.lua
+Libs\FarstriderLib\FarstriderLib~Stub.lua
+Libs\FarstriderLib\FarstriderLib~NavNode.lua
+Libs\FarstriderLib\FarstriderLib~Pathfinding.lua
+Libs\FarstriderLib\FarstriderLib~Core.lua
+Libs\FarstriderLib\FarstriderLib~Finalizer.lua
 Data\AllTheThings.lua
 Sources.lua
 Route.lua
