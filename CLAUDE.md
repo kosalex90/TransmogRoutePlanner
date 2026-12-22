@@ -16,6 +16,5 @@
 ## Release
 
 - A `v*` tag publishes to CurseForge, Wago and GitHub. The tag has to match `## Version` in the `.toc`.
-- The release workflow does not run the tests, so run them before tagging.
 - New files that players do not need go into `ignore` in `.pkgmeta`.
 - README is in Ukrainian and English; update both parts.
